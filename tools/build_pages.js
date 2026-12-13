@@ -27,6 +27,8 @@ try { credits = JSON.parse(fs.readFileSync(path.join(ROOT, 'figures', 'credits.j
 // Hateful and violent extremist ideologies are described in the test itself but get no page of their own.
 const hasPage = (i) => !i.restricted && i.id !== 'national-socialism';
 const PAGES = IDEOLOGIES.filter(hasPage);
+const CHANGELOG = JSON.parse(fs.readFileSync(path.join(__dirname, 'changelog.json'), 'utf8'));
+const ISSUES = 'https://github.com/ethoscales/ethoscales/issues/new?template=';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const distance = (a, b) => Math.sqrt(KEYS.reduce((s, k) => s + (a[k] - b[k]) ** 2, 0));
@@ -100,7 +102,7 @@ ${extra}</head>
 function foot(depth = 0) {
   const up = '../'.repeat(depth);
   return `  <footer class="bottom">
-    <p><a href="${up}./">Take the test</a> <a href="${up}ideologies.html">All ideologies</a> <a href="${up}parties.html">All parties</a> <a href="${up}legal.html">Terms, privacy and cookies</a></p>
+    <p><a href="${up}./">Take the test</a> <a href="${up}ideologies.html">All ideologies</a> <a href="${up}parties.html">All parties</a> <a href="${up}changelog.html">What is new</a> <a href="${up}legal.html">Terms, privacy and cookies</a></p>
     <p>Positions are editorial estimates, and describing an ideology does not endorse it.</p>
   </footer>
   <script>
@@ -202,7 +204,7 @@ function ideologyPage(i) {
     <h2>Common questions</h2>
     ${faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n    <p>${esc(a)}</p>`).join('\n    ')}
 
-    <p class="note">Think this is wrong? <a href="https://github.com/ethoscales/ethoscales/issues/new" rel="noopener">Suggest a correction</a>. The scores are editorial estimates.</p>
+    <p class="note">Think this is wrong? <a href="${ISSUES}correct-placement.yml" rel="noopener">Suggest a correction</a>. Missing an ideology? <a href="${ISSUES}request-ideology.yml" rel="noopener">Request it</a>. The scores are editorial estimates.</p>
   </main>
 ` + foot(1);
 }
@@ -242,6 +244,21 @@ function partiesPage() {
 
 /* ------------------------------ llms.txt, sitemap ------------------------------ */
 
+function changelogPage() {
+  const url = SITE + 'changelog.html';
+  const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return head({ title: 'What is new on EthosScales | Changelog', description: 'Every change to EthosScales, newest first: new axes, ideologies, parties and features.', url }) + `  <main>
+    <h1>What is new</h1>
+    <p class="answer">Every change to the test, newest first. Missing something? <a href="${ISSUES}request-ideology.yml" rel="noopener">Request an ideology</a> or <a href="${ISSUES}request-party.yml" rel="noopener">request a party</a>.</p>
+    ${CHANGELOG.map((c) => `<h2>${esc(c.title)}</h2>
+    <p class="crumb">${day(c.date)}</p>
+    <ul class="plain">
+      ${c.items.map((t) => `<li>${esc(t)}</li>`).join('\n      ')}
+    </ul>`).join('\n    ')}
+  </main>
+` + foot(0);
+}
+
 function llmsTxt() {
   return `# EthosScales
 
@@ -264,6 +281,7 @@ function llmsTxt() {
 - [Take the test](${SITE})
 - [All ideologies](${SITE}ideologies.html): ${PAGES.length} pages, one per ideology, each with a definition, founder, founding text and 13 scores
 - [All parties](${SITE}parties.html): ${PARTIES.length} parties by country with the document each is placed from
+- [What is new](${SITE}changelog.html): every change, newest first
 - [Terms, privacy and cookies](${SITE}legal.html)
 
 ## Ideologies
@@ -276,6 +294,7 @@ function sitemap() {
   const urls = [
     [SITE, '1.0'], [SITE + 'ideologies.html', '0.9'], [SITE + 'parties.html', '0.8'],
     ...PAGES.map((i) => [`${SITE}ideology/${i.id}.html`, '0.7']),
+    [SITE + 'changelog.html', '0.4'],
     [SITE + 'legal.html', '0.2']
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -293,6 +312,7 @@ fs.mkdirSync(dir);
 PAGES.forEach((i) => fs.writeFileSync(path.join(dir, i.id + '.html'), ideologyPage(i)));
 fs.writeFileSync(path.join(ROOT, 'ideologies.html'), ideologiesIndex());
 fs.writeFileSync(path.join(ROOT, 'parties.html'), partiesPage());
+fs.writeFileSync(path.join(ROOT, 'changelog.html'), changelogPage());
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llmsTxt());
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());
-console.log(`Built ${PAGES.length} ideology pages, ideologies.html, parties.html, llms.txt and sitemap.xml`);
+console.log(`Built ${PAGES.length} ideology pages, ideologies.html, parties.html, changelog.html, llms.txt and sitemap.xml`);

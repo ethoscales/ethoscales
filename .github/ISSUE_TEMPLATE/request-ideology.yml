@@ -1,0 +1,23 @@
+name: Request an ideology
+description: Suggest an ideology that is missing from the test
+title: "Ideology request: "
+labels: ["ideology request"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name of the ideology
+    validations:
+      required: true
+  - type: input
+    id: text
+    attributes:
+      label: Founding text
+      description: The book, manifesto or programme it is defined from, with the author and year.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Anything we should know
+      description: Where you think it sits, who founded it, or why it is different from the ideologies already listed.

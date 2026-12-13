@@ -62,3 +62,6 @@ td.n { font-family: Anton, Impact, sans-serif; font-size: 20px; font-variant-num
   .lead { grid-template-columns: minmax(0, 1fr); }
   .links.wide { grid-template-columns: minmax(0, 1fr); }
 }
+
+.plain { margin: 0 0 12px; padding-left: 22px; }
+.plain li { margin-bottom: 6px; }

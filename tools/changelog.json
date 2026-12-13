@@ -1,0 +1,48 @@
+[
+  { "date": "2026-11-22", "title": "The friend challenge is easier to find",
+    "items": [
+      "A yellow Challenge a friend button now sits at the top of every result.",
+      "The challenge box is rebuilt as two cards, one to compare and one to dare. Each confirms beside its button what just happened.",
+      "Someone who opens a result they were sent can now take the test and compare with it.",
+      "The wording across the site was tidied."
+    ] },
+  { "date": "2026-11-14", "title": "A page for every ideology",
+    "items": [
+      "229 ideology pages, each answering what it is, who founded it, whether it is left or right and how it differs from its nearest neighbour.",
+      "An index of ideologies, a page of every party by country, llms.txt for AI assistants and a full sitemap.",
+      "Ten common questions on the home page.",
+      "Egoist Anarchism now mentions spooks and has a Listen card.",
+      "The site keeps an anonymous count of visits, tests and shares. It stores nothing about anyone."
+    ] },
+  { "date": "2026-11-13", "title": "268 parties from 77 countries",
+    "items": [
+      "The party list grew from 45 to 268, covering Europe, the Americas, Africa and Asia.",
+      "The main British and American parties were checked against their own manifestos and platforms, which corrected nine scores. The first 65 parties were checked too, which corrected 44.",
+      "49 parties are tagged as the first to carry an ideology, with their own Pioneers tab.",
+      "A filter by country, and the list opens on your own country if you gave one."
+    ] },
+  { "date": "2026-11-12", "title": "Thirteen axes and the dodecahedron",
+    "items": [
+      "Trade became the thirteenth axis. The tests are now Quick 26, Full 65 and Deep 130.",
+      "Your Dodecahedron: a twelve faced map with every ideology as a dot, filters by family, and a hover that finds the nearest dot.",
+      "Friend challenges: send a compare link, or dare someone to answer as another ideology.",
+      "A short optional survey, a classic four quadrant compass, a reading shelf and the closest parties.",
+      "A terms, privacy and cookies page.",
+      "The ideology list grew from 86 to 242, with 107 more portraits.",
+      "Axis names were made plainer, with the proper political terms kept at each end."
+    ] },
+  { "date": "2026-11-11", "title": "Twelve axes, portraits and the Deep test",
+    "items": [
+      "Twelve axes and 86 ideologies, each defined from its founding text, with an emblem drawn for each.",
+      "Portraits of the thinkers behind 79 of them, from Wikimedia Commons, with credits.",
+      "A 120 statement Deep test, a flat map, a map of all axes, a full ranking and a story sized share image.",
+      "Compare with a friend by pasting their link.",
+      "The code is released under the MIT licence.",
+      "A link on every result to suggest a correction."
+    ] },
+  { "date": "2026-11-10", "title": "First version",
+    "items": [
+      "Six axes, 18 statements, 15 ideologies, a 3D chart and share links.",
+      "Redesigned as a print poster with colour coded questions."
+    ] }
+]

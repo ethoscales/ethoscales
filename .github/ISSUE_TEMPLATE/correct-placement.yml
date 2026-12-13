@@ -1,0 +1,23 @@
+name: Correct a definition or a placement
+description: An ideology or party is described wrongly, or sits in the wrong place
+title: "Correction: "
+labels: ["correction"]
+body:
+  - type: input
+    id: which
+    attributes:
+      label: Which ideology or party
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: Quote the sentence, or name the axis and the score you think is off.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: What the source says
+      description: The page or passage of the founding text or manifesto that shows it.

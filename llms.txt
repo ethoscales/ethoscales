@@ -19,6 +19,7 @@
 - [Take the test](https://ethoscales.github.io/ethoscales/)
 - [All ideologies](https://ethoscales.github.io/ethoscales/ideologies.html): 229 pages, one per ideology, each with a definition, founder, founding text and 13 scores
 - [All parties](https://ethoscales.github.io/ethoscales/parties.html): 268 parties by country with the document each is placed from
+- [What is new](https://ethoscales.github.io/ethoscales/changelog.html): every change, newest first
 - [Terms, privacy and cookies](https://ethoscales.github.io/ethoscales/legal.html)
 
 ## Ideologies

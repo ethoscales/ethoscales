@@ -70,6 +70,7 @@ ethoscales/
 ├── dodecahedron.js   The twelve faced map
 ├── app.js            The engine: quiz flow, math, charts, sharing, card export
 ├── legal.html        Terms, privacy and cookies
+├── changelog.html    Every change, newest first (built from tools/changelog.json)
 ├── ideology/         One plain page per ideology, built by tools/build_pages.js
 ├── ideologies.html   Index of those pages (built)
 ├── parties.html      Every party by country (built)
@@ -81,6 +82,7 @@ ethoscales/
 └── tools/
     ├── fetch_figures.py   Downloads freely licensed portraits from Wikimedia Commons
     ├── build_pages.js     Builds the ideology pages, indexes, llms.txt and the sitemap
+    ├── changelog.json     The history shown on the changelog page
     └── collector.gs       Google Apps Script that saves shared survey rows to a sheet
 ```
 
@@ -181,6 +183,10 @@ node tools/build_pages.js
 ```
 
 Hateful and violent extremist ideologies are described inside the test but get no page of their own.
+
+## Contributing
+
+Corrections and missing ideologies or parties are the most useful things to send. See [CONTRIBUTING.md](CONTRIBUTING.md) for the issue forms and the rules the data follows.
 
 ## Run it locally
 

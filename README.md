@@ -24,6 +24,7 @@ No accounts and nothing that follows you around. Nothing about you is saved unle
 * **A short optional survey** before the result. Five belief questions nudge your scores slightly, and the page tells you whether the label you give yourself fits how you answered
 * **A catalogue of all 242 ideologies** on the start page, grouped by family, each with its definition and source
 * **You vs a friend**: paste a friend's result link to see where you agree and clash
+* **Build your own result**: skip the questions, set all 13 axes with sliders or start from any ideology, and watch the closest ideology and party change live. The page opens directly at `#build`
 * **Challenge a friend**: send a link and they are compared with you as soon as they finish, with no pasting. Or dare them to answer as another ideology and see who lands closest
 * **Share links**: your whole result lives in the URL
 * **Result card**: a 1080x1350 PNG with the thinker's portrait and a QR code that opens your result
@@ -134,6 +135,7 @@ The site keeps an anonymous tally with a free counting service that needs no acc
 | `dares-sent`, `dares-started`, `dares-finished` | the same for dares |
 | `challenge-button-top`, `challenge-button-share` | the challenge button at the top of a result, or beside the share buttons, is pressed |
 | `compare-from-result-link` | someone viewing a result they were sent chooses to take the test and compare |
+| `builder-opened`, `builder-results` | the build your own page is opened, and a built result is shown |
 | `page-reads` | an ideology or party page is read |
 
 To read one, open `https://abacus.jasoncameron.dev/get/ethoscales/people` in a browser, swapping the last word for any name above. To switch counting off, empty `counterUrl` in `app.js`.

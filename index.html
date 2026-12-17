@@ -490,6 +490,29 @@
     .more-links a { color: inherit; text-underline-offset: 3px; }
     .ideo .page-link { display: inline-block; margin-top: 8px; font-weight: 900; font-size: 13px; color: inherit; text-underline-offset: 3px; }
 
+    /* ------------------------------- Builder ------------------------------- */
+    .build-link { margin-top: 14px; }
+    .build-link button { background: none; border: 0; padding: 4px 0; font-weight: 900; font-size: 14px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    .builder-live { position: sticky; top: 0; z-index: 6; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; background: var(--ink); color: var(--paper); box-shadow: 8px 8px 0 var(--red); }
+    .builder-live .label { color: #F5B700; }
+    .builder-live b { display: block; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(30px, 5vw, 52px); line-height: 0.95; overflow-wrap: anywhere; }
+    .builder-live .pct { font-family: var(--display); font-size: clamp(36px, 6vw, 60px); color: #F5B700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .builder-live small { grid-column: 1 / -1; font-weight: 700; font-size: 13px; opacity: 0.9; }
+    .builder { padding: 20px; }
+    .builder-start { display: flex; flex-direction: column; gap: 6px; font-weight: 900; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 18px; max-width: 420px; }
+    .builder select { font: inherit; font-weight: 700; font-size: 15px; letter-spacing: 0; text-transform: none; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 0; padding: 9px 8px; width: 100%; min-width: 0; }
+    #b-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 32px; }
+    .b-row { display: block; padding: 10px 0; border-bottom: 2px solid rgba(17,17,17,.15); min-width: 0; }
+    .b-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .b-top b { font-weight: 900; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .b-top output { font-family: var(--display); font-size: 22px; font-variant-numeric: tabular-nums; }
+    .b-row input[type=range] { width: 100%; margin: 8px 0 2px; accent-color: var(--ink); height: 28px; }
+    .b-poles { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 12px; }
+    .b-poles span:last-child { text-align: right; }
+    .builder-acts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 22px; }
+    .builder-acts .link-btn { background: none; border: 0; padding: 6px 0; font-weight: 900; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 760px) { #b-sliders { grid-template-columns: minmax(0, 1fr); } .builder-live { grid-template-columns: minmax(0, 1fr); } .builder-live .pct { display: none; } }
+
     /* ------------------------------ Challenges ------------------------------ */
     .challenge-banner { background: #F5B700; color: var(--ink); border: 4px solid var(--paper); padding: 14px 16px; margin: 0 0 22px; max-width: 560px; font-weight: 700; font-size: 15px; }
     .challenge-banner[hidden], .challenge-result[hidden] { display: none; }
@@ -642,6 +665,7 @@
               <button id="btn-start" type="button" class="btn is-big" style="--btn-shadow: var(--paper)">Take the test</button>
               <div class="meta"><span id="duration-estimate">About 9 minutes</span><br /><span class="press">Press <kbd>Enter</kbd></span></div>
             </div>
+            <p class="build-link"><button id="btn-build" type="button">Skip the questions and build a result by hand</button></p>
             <p class="terms-note">By starting you agree to the <a href="legal.html#terms">terms</a> and <a href="legal.html#privacy">privacy notice</a>.</p>
           </div>
 
@@ -719,6 +743,29 @@
     </section>
 
     <!-- ============================= SURVEY ============================= -->
+    <!-- ============================= BUILDER ============================ -->
+    <section id="view-builder" class="view is-hidden" aria-label="Build your own result">
+      <div class="wrap board">
+        <div class="survey-head">
+          <div class="label">No questions</div>
+          <h1 class="display">Build your own result</h1>
+          <p>Set each axis yourself and see which ideology you land on. Start from an ideology you know and change it, or build a person who does not exist. Nothing here is saved.</p>
+        </div>
+        <div class="builder-live panel" id="builder-live" aria-live="polite"></div>
+        <div class="panel builder">
+          <label class="builder-start" for="b-start">Start from an ideology
+            <select id="b-start"></select>
+          </label>
+          <div id="b-sliders"></div>
+          <div class="builder-acts">
+            <button id="b-see" type="button" class="btn is-red is-big">See the full result</button>
+            <button id="b-reset" type="button" class="btn is-paper">Reset to the middle</button>
+            <button id="b-back" type="button" class="link-btn">Back to the start</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="view-survey" class="view is-hidden" aria-label="A few last questions">
       <div class="wrap board">
         <div class="survey-head">

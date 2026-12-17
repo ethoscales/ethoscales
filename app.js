@@ -79,6 +79,7 @@
     // 'dodeca' = the twelve faced map, which opens first. 'map' = all axes squeezed into 3D,
     // 'flat' = the same in 2D, 'axes' = pick 3 raw axes.
     plotMode: 'dodeca',
+    built: false,        // true when the scores were set by hand in the builder, not from answers
     friend: null,        // { scores, matches } for a pasted friend link
     storyFile: null,     // the story sized share image, built ahead of the tap
     baseScores: null,    // scores from the statements alone, before the survey nudges
@@ -109,6 +110,9 @@
     } catch (err) { return; }
     count(key);
   }
+
+  /** True when the result on screen is this person's own, from the test or from the builder. */
+  const isOwn = () => state.answers.length > 0 || state.built;
 
   const $ = (sel) => document.querySelector(sel);
   const el = {};
@@ -288,7 +292,7 @@
 
   function showView(name) {
     state.view = name;
-    ['landing', 'quiz', 'survey', 'results'].forEach((v) => {
+    ['landing', 'quiz', 'survey', 'builder', 'results'].forEach((v) => {
       const node = el.views[v];
       if (v === name) {
         node.classList.remove('is-hidden');
@@ -372,10 +376,96 @@
       state.scores = shared;
       state.matches = matchIdeologies(shared);
       showView('results');
-      renderResults(state.answers.length ? 'From your answers' : 'Loaded from a share link');
+      renderResults(state.built ? 'Built by hand' : state.answers.length ? 'From your answers' : 'Loaded from a share link');
+    } else if (window.location.hash === '#build') {
+      openBuilder();
     } else {
       showView('landing');
     }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 3b. BUILDER                                                         */
+  /* ------------------------------------------------------------------ */
+
+  function builderScores() {
+    const out = {};
+    AXES.forEach((a) => { out[a.key] = Number($('#b-' + a.key).value); });
+    return out;
+  }
+
+  function closestParty(scores) {
+    let best = null;
+    PARTIES.forEach((party) => {
+      if (party.restricted) return;
+      const d = Math.sqrt(AXIS_KEYS.reduce((acc, k) => acc + Math.pow(scores[k] - party.coords[k], 2), 0));
+      if (!best || d < best.d) best = { party, d };
+    });
+    return best && best.party;
+  }
+
+  function renderBuilderLive() {
+    const scores = builderScores();
+    const top = matchIdeologies(scores);
+    const first = top[0];
+    const next = top.filter((m) => m !== first && canDare(m.ideology)).slice(0, 2).map((m) => m.ideology.name).join(' and ');
+    const party = closestParty(scores);
+    $('#builder-live').innerHTML = `
+      <div><div class="label">Closest ideology</div><b>${first.ideology.name}</b></div>
+      <div class="pct">${fmt(first.compatibility)}%</div>
+      <small>Then ${next}.${party ? ` Closest party: ${party.name} (${party.where}).` : ''}</small>`;
+  }
+
+  function setBuilder(coords) {
+    AXES.forEach((a) => {
+      const v = coords ? coords[a.key] : 50;
+      $('#b-' + a.key).value = v;
+      $('#o-' + a.key).textContent = v;
+    });
+    renderBuilderLive();
+  }
+
+  function openBuilder() {
+    if (!$('#b-sliders').children.length) {
+      $('#b-sliders').innerHTML = AXES.map((a) => `
+        <label class="b-row" for="b-${a.key}">
+          <span class="b-top"><b>${a.name}</b><output id="o-${a.key}">50</output></span>
+          <input type="range" id="b-${a.key}" min="0" max="100" step="1" value="50" />
+          <span class="b-poles"><span>${a.low.label}</span><span>${a.high.label}</span></span>
+        </label>`).join('');
+      $('#b-start').innerHTML = '<option value="">The middle of everything</option>' +
+        IDEOLOGIES.filter(canDare).slice().sort((a, b) => a.name.localeCompare(b.name)).map((i) => `<option value="${i.id}">${i.name}</option>`).join('');
+      $('#b-sliders').addEventListener('input', (e) => {
+        const key = e.target.id.replace('b-', '');
+        $('#o-' + key).textContent = e.target.value;
+        renderBuilderLive();
+      });
+      $('#b-start').addEventListener('change', (e) => {
+        const ideology = IDEOLOGIES.find((i) => i.id === e.target.value);
+        setBuilder(ideology ? ideology.coords : null);
+      });
+      $('#b-reset').addEventListener('click', () => { $('#b-start').value = ''; setBuilder(null); });
+      $('#b-back').addEventListener('click', retake);
+      $('#b-see').addEventListener('click', finishBuilder);
+    }
+    $('#b-start').value = '';
+    setBuilder(null);
+    count('builder-opened');
+    showView('builder');
+  }
+
+  function finishBuilder() {
+    const scores = builderScores();
+    state.answers = [];
+    state.survey = null;
+    state.baseScores = scores;
+    state.scores = scores;
+    state.matches = matchIdeologies(scores);
+    state.built = true;
+    count('builder-results');
+    writeScoresToUrl(scores);
+    showView('results');
+    renderResults('Built by hand');
   }
 
   /* ------------------------------------------------------------------ */
@@ -733,7 +823,7 @@
     el.resultSource.textContent = sourceLabel || '';
     el.shareUrl.value = window.location.href;
     // A friend who challenged you is added to the comparison without you pasting anything.
-    if (state.challenge.vs && !state.friend && state.answers.length) {
+    if (state.challenge.vs && !state.friend && isOwn()) {
       state.friend = { scores: state.challenge.vs, matches: matchIdeologies(state.challenge.vs) };
     }
     renderChallenge();
@@ -920,7 +1010,7 @@
 
   function renderChallenge() {
     const c = state.challenge;
-    const mine = state.answers.length > 0;
+    const mine = isOwn();
     const top = state.matches[0].ideology;
     const options = IDEOLOGIES.filter(canDare).sort((a, b) => a.name.localeCompare(b.name));
     // Daring someone to be your opposite is the most fun, so that is what the list opens on.
@@ -2207,6 +2297,7 @@
     state.friend = null;
     state.survey = null;
     state.baseScores = null;
+    state.built = false;
     state.challenge = { vs: null, target: null, best: null };
     state.partyGroup = 'all';
     state.partyCountry = '';
@@ -2251,6 +2342,7 @@
       landing: $('#view-landing'),
       quiz: $('#view-quiz'),
       survey: $('#view-survey'),
+      builder: $('#view-builder'),
       results: $('#view-results')
     };
     el.termsBar = $('#terms-bar');
@@ -2327,6 +2419,7 @@
       btn.addEventListener('click', () => setMode(btn.dataset.mode));
     });
     $('#btn-start').addEventListener('click', startQuiz);
+    $('#btn-build').addEventListener('click', openBuilder);
     $('#btn-back').addEventListener('click', goBack);
     $('#btn-quit').addEventListener('click', retake);
     $('#btn-copy').addEventListener('click', copyShareLink);
@@ -2346,7 +2439,7 @@
     el.chIdeology.addEventListener('change', renderDareNumber);
     // The same challenge is offered at the top of the result and again beside the share buttons.
     $('#hero-challenge').addEventListener('click', async () => {
-      if (!state.answers.length) {
+      if (!isOwn()) {
         // A visitor on someone else's result: start the test with that result as the one to compare with.
         count('compare-from-result-link');
         const vs = Object.assign({}, state.scores);

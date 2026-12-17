@@ -490,6 +490,13 @@
     .more-links a { color: inherit; text-underline-offset: 3px; }
     .ideo .page-link { display: inline-block; margin-top: 8px; font-weight: 900; font-size: 13px; color: inherit; text-underline-offset: 3px; }
 
+    /* ------------------------------ Countries ------------------------------ */
+    .verdict-also { font-weight: 900; font-size: 15px; margin: 4px 0 10px; }
+    .verdict-also[hidden] { display: none; }
+    .verdict-also b { color: #F5B700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .country-row .em { border-radius: 0; }
+    .country-row .era { display: inline-block; font-weight: 900; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; border: 2px solid currentColor; padding: 0 5px; margin-left: 8px; vertical-align: 2px; opacity: 0.8; }
+
     /* ------------------------------- Builder ------------------------------- */
     .build-link { margin-top: 14px; }
     .build-link button { background: none; border: 0; padding: 4px 0; font-weight: 900; font-size: 14px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -802,6 +809,7 @@
           <p id="match-tagline"></p>
           <p id="match-desc"></p>
           <p id="match-source"></p>
+          <p class="verdict-also" id="match-country" hidden></p>
           <div class="verdict-acts">
             <button id="hero-challenge" type="button" class="btn is-yellow">Challenge a friend</button>
             <span id="hero-challenge-note">Send a link and see how alike you two are.</span>
@@ -903,6 +911,15 @@
           </div>
         </div>
 
+        <div id="countries-wrap">
+          <h2 class="display">Which country thinks like you</h2>
+          <div class="panel">
+            <div class="tabs" id="country-tabs" role="group" aria-label="Today or in the past"></div>
+            <div id="country-list"></div>
+            <p class="party-note">Each is placed from the constitution or founding document named under it, as written in that year and not as it was practised. The placements are editorial estimates.</p>
+          </div>
+        </div>
+
         <div class="two even">
           <div>
             <h2 class="display">Classic compass</h2>
@@ -956,6 +973,7 @@
   <script src="ideologies.js"></script>
   <script src="symbols.js"></script>
   <script src="extras.js"></script>
+  <script src="countries.js"></script>
   <script src="dodecahedron.js"></script>
   <script src="app.js"></script>
 </body>

@@ -19,6 +19,7 @@ No accounts and nothing that follows you around. Nothing about you is saved unle
 * **Your Dodecahedron**: a twelve faced map with one end of an axis on each face and every ideology as a dot inside, pulled toward the faces it scores high on. Filter by family, tap a dot to pin its name, add a friend's dot, save it as an image, or share a link that opens straight on it by adding `#dodecahedron`
 * **Seven 2D compasses** that between them show every axis
 * **A classic compass** with the familiar four coloured quadrants, worked out from your scores
+* **Which country thinks like you**: 111 countries and historical states, from ancient Athens to today, each placed from its constitution or founding document. Your closest one shows on the verdict, the result card and the build page
 * **Closest parties**: over 260 current and historical parties from 77 countries, with a filter by country, each placed from a named manifesto or programme
 * **Read and watch**: the founding text of your match, an overview, videos, and the texts of your nearest and furthest ideologies
 * **A short optional survey** before the result. Five belief questions nudge your scores slightly, and the page tells you whether the label you give yourself fits how you answered
@@ -69,6 +70,7 @@ ethoscales/
 ├── ideologies.js     The 13 axis definitions and 242 ideologies
 ├── extras.js         The survey questions and the party list
 ├── dodecahedron.js   The twelve faced map
+├── countries.js      Countries and historical states, each placed from its constitution
 ├── app.js            The engine: quiz flow, math, charts, sharing, card export
 ├── legal.html        Terms, privacy and cookies
 ├── changelog.html    Every change, newest first (built from tools/changelog.json)
@@ -139,6 +141,12 @@ The site keeps an anonymous tally with a free counting service that needs no acc
 | `page-reads` | an ideology or party page is read |
 
 To read one, open `https://abacus.jasoncameron.dev/get/ethoscales/people` in a browser, swapping the last word for any name above. To switch counting off, empty `counterUrl` in `app.js`.
+
+## Countries and states
+
+`COUNTRIES` in `countries.js` lists each country or state with the document it is placed from, such as a constitution or founding charter, and the year. The thirteen numbers are editorial estimates of what that document says, as written in that year and not as the state behaved. Where a constitution and the state's declared doctrine disagree, such as a one party state with a democratic looking constitution, the declared doctrine is scored.
+
+Eighty four of the 111 had their document opened and read, mostly through summaries of the text, and 27 were scored from knowledge and summaries: nearly all of those are historical states, plus Australia and New Zealand. A few ancient entries rest on reconstructed or traditional sources, and their years are approximate. States whose defining programme was genocide or racial hatred are not listed.
 
 ## Parties
 

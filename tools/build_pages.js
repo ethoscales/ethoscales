@@ -17,9 +17,10 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const data = (0, eval)(
   fs.readFileSync(path.join(ROOT, 'ideologies.js'), 'utf8') +
   fs.readFileSync(path.join(ROOT, 'extras.js'), 'utf8') +
-  ';({ AXES, IDEOLOGIES, PARTIES })'
+  fs.readFileSync(path.join(ROOT, 'countries.js'), 'utf8') +
+  ';({ AXES, IDEOLOGIES, PARTIES, COUNTRIES })'
 );
-const { AXES, IDEOLOGIES, PARTIES } = data;
+const { AXES, IDEOLOGIES, PARTIES, COUNTRIES } = data;
 const KEYS = AXES.map((a) => a.key);
 let credits = {};
 try { credits = JSON.parse(fs.readFileSync(path.join(ROOT, 'figures', 'credits.json'), 'utf8')); } catch (err) { /* no portraits yet */ }
@@ -93,6 +94,7 @@ ${extra}</head>
     <nav aria-label="Site">
       <a href="${up}ideologies.html">Ideologies</a>
       <a href="${up}parties.html">Parties</a>
+      <a href="${up}countries.html">Countries</a>
       <a class="go" href="${up}./">Take the test</a>
     </nav>
   </header>
@@ -102,7 +104,7 @@ ${extra}</head>
 function foot(depth = 0) {
   const up = '../'.repeat(depth);
   return `  <footer class="bottom">
-    <p><a href="${up}./">Take the test</a> <a href="${up}ideologies.html">All ideologies</a> <a href="${up}parties.html">All parties</a> <a href="${up}changelog.html">What is new</a> <a href="${up}legal.html">Terms, privacy and cookies</a></p>
+    <p><a href="${up}./">Take the test</a> <a href="${up}ideologies.html">All ideologies</a> <a href="${up}parties.html">All parties</a> <a href="${up}countries.html">All countries</a> <a href="${up}changelog.html">What is new</a> <a href="${up}legal.html">Terms, privacy and cookies</a></p>
     <p>Positions are editorial estimates, and describing an ideology does not endorse it.</p>
   </footer>
   <script>
@@ -244,6 +246,21 @@ function partiesPage() {
 
 /* ------------------------------ llms.txt, sitemap ------------------------------ */
 
+function countriesPage() {
+  const url = SITE + 'countries.html';
+  const section = (title, era) => `<h2>${title}</h2>
+    <ul class="links wide">
+      ${COUNTRIES.filter((c) => c.era === era).sort((a, b) => a.name.localeCompare(b.name)).map((c) => `<li><span class="t">${esc(c.name)}<small>${esc(c.region)}. Placed from ${esc(c.doc)} (${c.year < 0 ? -c.year + ' BC' : c.year})</small></span></li>`).join('\n      ')}
+    </ul>`;
+  return head({ title: `Which country thinks like you? ${COUNTRIES.length} countries and states on 13 axes | EthosScales`, description: `${COUNTRIES.length} countries and historical states, from ancient Athens to the present day, each placed on 13 political axes from its own constitution or founding document.`, url }) + `  <main>
+    <h1>Which country thinks like you?</h1>
+    <p class="answer">Each country or state here is placed from one named document, such as its constitution or founding charter, as written in the year given and not as it was practised. <a href="./">Take the test</a> to see which ones you are closest to. The placements are editorial estimates.</p>
+    ${section('Countries today', 'now')}
+    ${section('States of the past', 'past')}
+  </main>
+` + foot(0);
+}
+
 function changelogPage() {
   const url = SITE + 'changelog.html';
   const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -270,7 +287,7 @@ function llmsTxt() {
 - Cost: free, and no account is needed
 - Lengths: Quick (26 statements), Full (65), Deep (130)
 - The 13 axes: ${AXES.map((a) => `${a.name} (${a.low.label} to ${a.high.label})`).join('; ')}
-- Results show the closest ideology, a classic four quadrant compass, a twelve faced 3D map called the dodecahedron, the closest parties, and reading suggestions
+- Results show the closest ideology, the closest country or state, a classic four quadrant compass, a twelve faced 3D map called the dodecahedron, the closest parties, and reading suggestions
 - People can compare results with a friend or dare a friend to answer as another ideology
 - Answers are scored in the browser. Nothing is saved unless the person chooses to share it
 - Positions of ideologies and parties are editorial estimates, and corrections are welcome
@@ -281,6 +298,7 @@ function llmsTxt() {
 - [Take the test](${SITE})
 - [All ideologies](${SITE}ideologies.html): ${PAGES.length} pages, one per ideology, each with a definition, founder, founding text and 13 scores
 - [All parties](${SITE}parties.html): ${PARTIES.length} parties by country with the document each is placed from
+- [All countries](${SITE}countries.html): ${COUNTRIES.length} countries and historical states, each placed from its constitution or founding document
 - [What is new](${SITE}changelog.html): every change, newest first
 - [Terms, privacy and cookies](${SITE}legal.html)
 
@@ -292,7 +310,7 @@ ${PAGES.map((i) => `- [${i.name}](${SITE}ideology/${i.id}.html): ${i.tagline}`).
 
 function sitemap() {
   const urls = [
-    [SITE, '1.0'], [SITE + 'ideologies.html', '0.9'], [SITE + 'parties.html', '0.8'],
+    [SITE, '1.0'], [SITE + 'ideologies.html', '0.9'], [SITE + 'parties.html', '0.8'], [SITE + 'countries.html', '0.8'],
     ...PAGES.map((i) => [`${SITE}ideology/${i.id}.html`, '0.7']),
     [SITE + 'changelog.html', '0.4'],
     [SITE + 'legal.html', '0.2']
@@ -312,6 +330,7 @@ fs.mkdirSync(dir);
 PAGES.forEach((i) => fs.writeFileSync(path.join(dir, i.id + '.html'), ideologyPage(i)));
 fs.writeFileSync(path.join(ROOT, 'ideologies.html'), ideologiesIndex());
 fs.writeFileSync(path.join(ROOT, 'parties.html'), partiesPage());
+fs.writeFileSync(path.join(ROOT, 'countries.html'), countriesPage());
 fs.writeFileSync(path.join(ROOT, 'changelog.html'), changelogPage());
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llmsTxt());
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());

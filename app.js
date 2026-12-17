@@ -88,6 +88,8 @@
     partyGroup: 'all',   // which tab of the party list is open
     partyCountry: '',    // show only parties from this country ('' = any)
     partyShowAll: false, // long party lists are cut short until asked for
+    countryTab: 'all',   // which tab of the country list is open
+    countryShowAll: false,
     // A challenge from a friend's link: their scores to compare with, or an ideology to imitate.
     challenge: { vs: null, target: null, best: null },
     busy: false          // true while a question transition is animating
@@ -413,7 +415,7 @@
     $('#builder-live').innerHTML = `
       <div><div class="label">Closest ideology</div><b>${first.ideology.name}</b></div>
       <div class="pct">${fmt(first.compatibility)}%</div>
-      <small>Then ${next}.${party ? ` Closest party: ${party.name} (${party.where}).` : ''}</small>`;
+      <small>Then ${next}.${party ? ` Closest party: ${party.name} (${party.where}).` : ''}${COUNTRIES.length ? ` Closest country or state: ${rankCountries(scores)[0].country.name}.` : ''}</small>`;
   }
 
   function setBuilder(coords) {
@@ -841,6 +843,7 @@
     renderShelf();
     renderClassic(scores, top.ideology);
     renderParties();
+    renderCountries();
     // A link ending in #dodecahedron opens straight on that view.
     const toDodeca = window.location.hash === '#dodecahedron';
     if (toDodeca) state.plotMode = 'dodeca';
@@ -1367,6 +1370,35 @@
 
   function partyInitials(name) {
     return name.replace(/\b(of|the|and|for)\b/gi, '').split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 3).join('').toUpperCase();
+  }
+
+  /** The countries and states ranked by how close each is to a set of scores. */
+  function rankCountries(scores) {
+    return COUNTRIES.map((c) => {
+      const d = Math.sqrt(AXIS_KEYS.reduce((acc, k) => acc + Math.pow(scores[k] - c.coords[k], 2), 0));
+      return { country: c, match: Math.max(0, 100 - d / (2 * Math.sqrt(AXIS_KEYS.length / 6))) };
+    }).sort((a, b) => b.match - a.match);
+  }
+
+  /** Ancient states have negative years. */
+  const yearText = (y) => (y < 0 ? `${-y} BC` : String(y));
+
+  function renderCountries() {
+    el.countryTabs.innerHTML = COUNTRY_TABS.map((t) =>
+      `<button type="button" data-tab="${t.id}" aria-pressed="${t.id === state.countryTab}">${t.label}</button>`).join('');
+    const all = rankCountries(state.scores).filter((r) => state.countryTab === 'all' || r.country.era === state.countryTab);
+    const shown = state.countryShowAll ? all : all.slice(0, PARTY_SHORT_LIST);
+    el.countryList.innerHTML = shown.map((r, i) => {
+      const c = r.country;
+      return `<div class="party country-row"><span class="rk">${i + 1}</span>
+        <span class="em" style="background:${REGION_COLORS[c.region] || '#111111'}" aria-hidden="true">${partyInitials(c.name)}</span>
+        <span class="nm">${c.name}${state.countryTab === 'all' ? `<span class="era">${c.era === 'now' ? 'Today' : 'Past'}</span>` : ''}<small>${c.region}. Placed from ${c.doc} (${yearText(c.year)})</small></span>
+        <span class="pc num">${fmt(r.match)}%</span></div>`;
+    }).join('') + (all.length > shown.length ? `<button type="button" class="party-more" data-more>Show all ${all.length}</button>` : '');
+    // The same answer, one line, under the verdict.
+    const best = rankCountries(state.scores)[0];
+    el.matchCountry.hidden = false;
+    el.matchCountry.innerHTML = `Closest country or state: <b>${best.country.name}</b> (${best.country.doc}, ${yearText(best.country.year)})`;
   }
 
   const PARTY_COUNTRIES = Array.from(new Set(PARTIES.map((p) => p.where))).sort((a, b) => a.localeCompare(b));
@@ -2116,6 +2148,18 @@
     ctx.font = `900 22px ${FONT_BODY}`;
     ctx.fillText(spaced('MATCH'), PAD + sw + 60, sy + 48);
 
+    // The closest country or state, beside the score. It stays clear of the corner wedge on the right.
+    if (COUNTRIES.length) {
+      const place = rankCountries(state.scores)[0].country;
+      const cx = PAD + sw + 60 + 150;
+      const maxW = 905 - cx;
+      ctx.font = `900 16px ${FONT_BODY}`;
+      ctx.fillText(spaced('CLOSEST COUNTRY'), cx, sy + 22);
+      let size = 44;
+      do { ctx.font = `${size}px ${FONT_DISPLAY}`; size -= 2; } while (ctx.measureText(place.name.toUpperCase()).width > maxW && size > 22);
+      ctx.fillText(place.name.toUpperCase(), cx, sy + 62);
+    }
+
     ctx.fillStyle = T.ink;
     ctx.fillRect(0, headH, W, 8);
 
@@ -2302,6 +2346,8 @@
     state.partyGroup = 'all';
     state.partyCountry = '';
     state.partyShowAll = false;
+    state.countryTab = 'all';
+    state.countryShowAll = false;
     stopSpin(false);
     spin.stopped = false;
     clearProgress();
@@ -2364,6 +2410,9 @@
     el.shelf = $('#shelf');
     el.classic = $('#classic-compass');
     el.partyTabs = $('#party-tabs');
+    el.countryTabs = $('#country-tabs');
+    el.countryList = $('#country-list');
+    el.matchCountry = $('#match-country');
     el.partyList = $('#party-list');
     el.progress = $('#progress-track');
     el.axisChips = $('#axis-chips');
@@ -2476,6 +2525,18 @@
       state.partyShowAll = false;
       if (state.partyCountry) state.partyGroup = 'all';
       renderParties();
+    });
+    el.countryTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      state.countryTab = btn.dataset.tab;
+      state.countryShowAll = false;
+      renderCountries();
+    });
+    el.countryList.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-more]')) return;
+      state.countryShowAll = true;
+      renderCountries();
     });
     el.partyList.addEventListener('click', (e) => {
       if (!e.target.closest('[data-more]')) return;

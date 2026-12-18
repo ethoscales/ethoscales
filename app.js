@@ -838,6 +838,7 @@
     renderFullRanking();
     renderCompare();
     renderFigure(top.ideology);
+    renderThinkers();
     renderAxisBars(scores);
     renderSaid();
     renderShelf();
@@ -1214,6 +1215,32 @@
         <span>${fig.years}</span>
       </div>`;
     el.figureCredit.textContent = figureCreditLine(ideology);
+  }
+
+  /**
+   * A row of photographs: the thinkers behind the ideologies closest to you. Only ideologies with a
+   * freely licensed portrait are shown, each with its credit, so the row may skip a close match.
+   */
+  function renderThinkers() {
+    // The closest match already has its portrait in the verdict, so this row shows the next six.
+    const people = state.matches
+      .slice(1)
+      .filter((m) => figureSrc(m.ideology))
+      .slice(0, 6);
+    el.thinkersWrap.hidden = people.length < 3;
+    if (people.length < 3) return;
+    el.thinkers.innerHTML = people.map((m) => {
+      const i = m.ideology;
+      return `<figure class="thinker">
+        <img src="${figureSrc(i)}" alt="Portrait of ${i.figure.name}" loading="lazy" />
+        <figcaption class="cap">
+          <b>${i.figure.name}</b>
+          <span>${i.name}</span>
+          <span class="pc">${fmt(m.compatibility)}%</span>
+          <small>${figureCreditLine(i)}</small>
+        </figcaption>
+      </figure>`;
+    }).join('');
   }
 
   async function loadFigureCredits() {
@@ -2436,6 +2463,8 @@
     el.matchSource = $('#match-source');
     el.matchPage = $('#match-page');
     el.figure = $('#figure');
+    el.thinkersWrap = $('#thinkers-wrap');
+    el.thinkers = $('#thinkers');
     el.figureCredit = $('#figure-credit');
     el.plotPickers = $('#plot-pickers');
     el.plotNote = $('#plot-note');
@@ -2568,6 +2597,7 @@
     loadFigureCredits().then(() => {
       if (state.view !== 'results' || !state.matches.length) return;
       renderFigure(state.matches[0].ideology);
+      renderThinkers();
       buildResultCard().then((canvas) => { el.cardPreview.src = canvas.toDataURL('image/png'); }).catch(() => {});
       if (navigator.share) prepareStoryFile();
     });

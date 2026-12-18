@@ -490,6 +490,20 @@
     .more-links a { color: inherit; text-underline-offset: 3px; }
     .ideo .page-link { display: inline-block; margin-top: 8px; font-weight: 900; font-size: 13px; color: inherit; text-underline-offset: 3px; }
 
+    /* ------------------------------- Thinkers ------------------------------- */
+    #thinkers-wrap[hidden] { display: none; }
+    .thinkers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .thinker { background: var(--paper-2); border: var(--rule); box-shadow: 6px 6px 0 var(--ink); min-width: 0; display: flex; flex-direction: column; }
+    .thinker img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1) contrast(1.15); border-bottom: var(--rule); }
+    .thinker .cap { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .thinker .cap b { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 22px; line-height: 1; overflow-wrap: anywhere; }
+    .thinker .cap span { font-weight: 700; font-size: 13px; }
+    .thinker .cap .pc { font-family: var(--display); font-size: 26px; color: var(--red); line-height: 1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .thinker .cap small { font-size: 10px; font-weight: 700; opacity: 0.7; line-height: 1.25; margin-top: auto; padding-top: 6px; }
+    .thinker:first-child { background: var(--red); color: var(--paper); }
+    .thinker:first-child .cap .pc { color: #F5B700; }
+    @media (max-width: 700px) { .thinkers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .thinker .cap b { font-size: 19px; } }
+
     /* ------------------------------ Countries ------------------------------ */
     .verdict-also { font-weight: 900; font-size: 15px; margin: 4px 0 10px; }
     .verdict-also[hidden] { display: none; }
@@ -827,6 +841,11 @@
 
       <div class="wrap board">
         <div id="challenge-result" class="panel challenge-result" hidden></div>
+
+        <div id="thinkers-wrap" hidden>
+          <h2 class="display">More people you think like</h2>
+          <div class="thinkers" id="thinkers"></div>
+        </div>
 
         <div class="two even">
           <div>

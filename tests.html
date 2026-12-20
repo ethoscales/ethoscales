@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Short political tests: economy, society, state and future | EthosScales</title>
+  <meta name="description" content="Four short political tests of about twenty statements each. Find where you stand on the economy, society, the state or the future in two or three minutes, with no account." />
+  <link rel="canonical" href="https://ethoscales.github.io/ethoscales/tests.html" />
+  <meta property="og:title" content="Short political tests: economy, society, state and future | EthosScales" />
+  <meta property="og:description" content="Four short political tests of about twenty statements each. Find where you stand on the economy, society, the state or the future in two or three minutes, with no account." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ethoscales.github.io/ethoscales/tests.html" />
+  <meta property="og:site_name" content="EthosScales" />
+  <meta property="og:image" content="https://ethoscales.github.io/ethoscales/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Short political tests: economy, society, state and future | EthosScales" />
+  <meta name="twitter:description" content="Four short political tests of about twenty statements each. Find where you stand on the economy, society, the state or the future in two or three minutes, with no account." />
+  <meta name="twitter:image" content="https://ethoscales.github.io/ethoscales/og.png" />
+  <meta name="theme-color" content="#C42318" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23C42318'/%3E%3Cpath d='M32 10v22H10z' fill='%23111'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="pages.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"EthosScales short tests","url":"https://ethoscales.github.io/ethoscales/tests.html","description":"Four short political tests of about twenty statements each. Find where you stand on the economy, society, the state or the future in two or three minutes, with no account.","inLanguage":"en","isAccessibleForFree":true,"timeRequired":"PT3M","isPartOf":{"@type":"WebSite","name":"EthosScales","url":"https://ethoscales.github.io/ethoscales/"}}</script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">EthosScales</a>
+    <nav aria-label="Site">
+      <a href="ideologies.html">Ideologies</a>
+      <a href="parties.html">Parties</a>
+      <a href="tests.html">Short tests</a>
+      <a href="methodology.html">How it works</a>
+      <a class="go" href="./">Take the test</a>
+    </nav>
+  </header>
+  <main>
+    <section id="ft-pick">
+      <p class="crumb"><a href="./">EthosScales</a> / Short tests</p>
+      <h1>Short tests</h1>
+      <p class="answer">Short on time, or curious about one thing? Each of these covers a few of the thirteen axes with about twenty statements, and takes two or three minutes. They use the same statements and the same scoring as the <a href="./">main test</a>.</p>
+      <ul class="ft-cards" id="ft-cards"></ul>
+      <noscript><p class="note">The tests need JavaScript to run. Nothing you answer leaves your browser.</p></noscript>
+      <p class="note">Your answers are scored in your browser and are not stored or sent anywhere. <a href="methodology.html">How the scoring works</a></p>
+    </section>
+
+    <section id="ft-quiz" hidden>
+      <p class="crumb"><span id="ft-name"></span> / <span id="ft-count"></span></p>
+      <div class="ft-progress" id="ft-progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ft-bar"></span></div>
+      <div class="ft-card" id="ft-card">
+        <div class="ft-q">
+          <span class="crumb" id="ft-axis"></span>
+          <h1 id="ft-text" tabindex="-1" aria-live="polite"></h1>
+        </div>
+        <div class="ft-answers" id="ft-answers" role="group" aria-label="Your answer"></div>
+      </div>
+      <div class="ft-nav">
+        <button type="button" class="btn alt" id="ft-back">Previous</button>
+        <span class="ft-hint">Keys 1 to 5 answer, left arrow goes back</span>
+        <button type="button" class="ft-link" id="ft-exit">Exit</button>
+      </div>
+    </section>
+
+    <section id="ft-result" hidden>
+      <p class="crumb"><a href="tests.html">Short tests</a> / <span id="ft-result-from"></span></p>
+      <h1 id="ft-result-name" tabindex="-1"></h1>
+      <div class="ft-bars" id="ft-bars"></div>
+      <h2>Closest on these axes</h2>
+      <ol class="links ft-top" id="ft-top"></ol>
+      <p class="note" id="ft-scope"></p>
+      <div class="cta">
+        <a class="btn" href="./">Take the full test</a>
+        <button type="button" class="btn alt" id="ft-copy">Copy result link</button>
+        <button type="button" class="btn alt" id="ft-share" hidden>Share</button>
+        <button type="button" class="btn alt" id="ft-again">Take it again</button>
+        <a class="btn alt" href="tests.html">Other short tests</a>
+      </div>
+      <p class="ft-done" id="ft-done" role="status" hidden></p>
+    </section>
+  </main>
+  <script src="questions.js"></script>
+  <script src="ideologies.js"></script>
+  <script src="symbols.js"></script>
+  <script src="focus.js"></script>
+  <footer class="bottom">
+    <p><a href="./">Take the test</a> <a href="ideologies.html">All ideologies</a> <a href="parties.html">All parties</a> <a href="tests.html">Short tests</a> <a href="methodology.html">How it works</a> <a href="changelog.html">What is new</a> <a href="legal.html">Terms, privacy and cookies</a></p>
+    <p>Positions are editorial estimates, and describing an ideology does not endorse it.</p>
+  </footer>
+  <script>
+    // An anonymous tally of page reads: adds one to a number, with no cookie and nothing about the reader.
+    if (location.hostname === 'ethoscales.github.io' && !navigator.webdriver) {
+      try { fetch('https://abacus.jasoncameron.dev/hit/ethoscales/page-reads', { mode: 'no-cors', keepalive: true }).catch(function () {}); } catch (e) {}
+    }
+  </script>
+</body>
+</html>

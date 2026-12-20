@@ -1,6 +1,6 @@
 /* ==========================================================================
    ETHOSSCALES
-   ideologies.js : the 12 axes and the ideology matrix
+   ideologies.js : the 13 axes and the ideology matrix
    --------------------------------------------------------------------------
    Every axis runs from 0 to 100.
      0   = the "low" pole  (drawn in the axis color)
@@ -55,7 +55,7 @@ const AXES = [
 ];
 
 /* Coordinates are listed in axis order:
-   econ, own, rights, rule, struct, nation, ident, cult, tech, eco, relig, force */
+   econ, own, rights, rule, struct, nation, ident, cult, tech, eco, relig, force, trade */
 function coords(...v) {
   const out = {};
   AXES.forEach((a, i) => { out[a.key] = v[i]; });

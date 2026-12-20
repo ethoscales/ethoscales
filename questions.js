@@ -1,6 +1,6 @@
 /* ==========================================================================
    ETHOSSCALES
-   questions.js : the bank of 65 statements, five led by each of the 13 axes
+   questions.js : the bank of 130 statements, ten led by each of the 13 axes
    --------------------------------------------------------------------------
    effects: how much a full "Strongly Agree" (+1.0) moves each axis.
      positive value = pushes toward the 100 pole (planned, collective,

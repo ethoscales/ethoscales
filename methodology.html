@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How EthosScales works: the scoring, the formula and every statement</title>
+  <meta name="description" content="How the EthosScales political test turns answers into scores on 13 axes and a closest ideology. The full formula, a worked example and all 130 statements with the axes they move." />
+  <link rel="canonical" href="https://ethoscales.github.io/ethoscales/methodology.html" />
+  <meta property="og:title" content="How EthosScales works: the scoring, the formula and every statement" />
+  <meta property="og:description" content="How the EthosScales political test turns answers into scores on 13 axes and a closest ideology. The full formula, a worked example and all 130 statements with the axes they move." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://ethoscales.github.io/ethoscales/methodology.html" />
+  <meta property="og:site_name" content="EthosScales" />
+  <meta property="og:image" content="https://ethoscales.github.io/ethoscales/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How EthosScales works: the scoring, the formula and every statement" />
+  <meta name="twitter:description" content="How the EthosScales political test turns answers into scores on 13 axes and a closest ideology. The full formula, a worked example and all 130 statements with the axes they move." />
+  <meta name="twitter:image" content="https://ethoscales.github.io/ethoscales/og.png" />
+  <meta name="theme-color" content="#C42318" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23C42318'/%3E%3Cpath d='M32 10v22H10z' fill='%23111'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="pages.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does EthosScales calculate my scores?","acceptedAnswer":{"@type":"Answer","text":"Each answer has a weight from +1 for Strongly Agree to -1 for Strongly Disagree. Each statement has an effect on one or more axes. The test adds weight times effect for every answer, then rescales each axis to a number from 0 to 100 using the highest and lowest totals possible with the statements you were shown."}},{"@type":"Question","name":"How is my closest ideology chosen?","acceptedAnswer":{"@type":"Answer","text":"Your 13 scores are a point in 13 dimensional space. The test measures the straight line distance from that point to each of the 242 ideologies and the smallest distance wins."}},{"@type":"Question","name":"Is the scoring of EthosScales public?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every statement, the axes it moves and by how much are listed on this page, and the code is open under the MIT licence."}},{"@type":"Question","name":"Is EthosScales a scientific test?","acceptedAnswer":{"@type":"Answer","text":"No. It is a model built on editorial estimates. It has not been validated against a population sample, and it should be read as a starting point for thinking."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"EthosScales","item":"https://ethoscales.github.io/ethoscales/"},{"@type":"ListItem","position":2,"name":"How it works","item":"https://ethoscales.github.io/ethoscales/methodology.html"}]}</script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">EthosScales</a>
+    <nav aria-label="Site">
+      <a href="ideologies.html">Ideologies</a>
+      <a href="parties.html">Parties</a>
+      <a href="tests.html">Short tests</a>
+      <a href="methodology.html">How it works</a>
+      <a class="go" href="./">Take the test</a>
+    </nav>
+  </header>
+  <main>
+    <p class="crumb"><a href="./">EthosScales</a> / How it works</p>
+    <h1>How it works</h1>
+    <p class="answer">EthosScales hides nothing about how a result is reached. This page gives the formula, a worked example, the limits of the method, and all 130 statements with the axes each one moves. On your own result, What moved this under each score shows the same sums with your answers in them.</p>
+
+    <h2 id="scores">From answers to scores</h2>
+    <p>Every answer has a weight.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Answer</th><th>Weight</th></tr></thead>
+      <tbody>
+        <tr><th>Strongly Agree</th><td>+1.0</td></tr>
+        <tr><th>Agree</th><td>+0.5</td></tr>
+        <tr><th>Neutral / Unsure</th><td>0.0</td></tr>
+        <tr><th>Disagree</th><td>-0.5</td></tr>
+        <tr><th>Strongly Disagree</th><td>-1.0</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:16px">Every statement has an effect on one or more axes. A positive effect pushes toward the end of the axis that scores 100, and a negative one toward the end that scores 0. For each axis the test adds up weight times effect over all your answers. That total is the raw score.</p>
+    <p>The raw score is then rescaled. The highest total an axis can reach is the sum of the sizes of every effect on it, and the lowest is the same number below zero. Your score is where your total falls between the two:</p>
+    <p class="formula">score = (raw + max) / (2 x max) x 100</p>
+    <p>So 50 means your answers cancelled out, 0 means every answer pushed as hard as it could one way, and 100 the other. Because the bounds are worked out from the statements you were actually shown, all three lengths give a clean 0 to 100 range.</p>
+    <h3>A worked example</h3>
+    <p>Take the statement <q>Free markets run an economy better than government planners ever could.</q> Its effects are: Economy 2.0 toward Market; Structure 1.0 toward Decentralised. On the Quick test the effects on Economy add up to 9.5, so answering Strongly Agree moves your Economy score by 2.0 / (2 x 9.5) x 100 = 10.5 points toward Market. Agree moves it half as far, Neutral not at all, and the two Disagree answers move it the other way.</p>
+
+    <h2 id="lengths">The three lengths</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Test</th><th>Statements</th><th>Led by each axis</th></tr></thead>
+      <tbody>
+        <tr><th>Quick</th><td>26</td><td>2, one pushing each way</td></tr>
+        <tr><th>Full</th><td>65</td><td>5</td></tr>
+        <tr><th>Deep</th><td>130</td><td>10</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:16px">A statement is led by the first axis in its list of effects, and most statements move other axes too. The longer tests ask more statements per axis, so one unusual answer counts for less. The <a href="tests.html">short tests</a> use the same statements and the same sums, counted on a few axes only.</p>
+
+    <h2 id="match">From scores to a match</h2>
+    <p>Your 13 scores are a point in 13 dimensional space, and each of the 242 ideologies is another point. The test measures the straight line distance between you and each one:</p>
+    <p class="formula">distance = square root of the sum, over every axis, of (your score minus its score) squared</p>
+    <p>The smallest distance is your closest match. The percentage shown beside it is:</p>
+    <p class="formula">match = 100 minus distance / (2 x square root of (13 / 6)), and never below 0</p>
+    <p>Every axis counts the same. The closest parties are found the same way from the 268 parties in the list.</p>
+
+    <h2 id="beliefs">The belief questions</h2>
+    <p>Before the result, five optional questions ask what you believe. Each answer adds or takes away a few points on a few axes, after the sums above. The size of every nudge is below. Skip the questions and nothing is added. The questions about country, age, gender and religion never change a result.</p>
+    <h3>What makes an action right?</h3>
+    <ul class="links">
+      <li><span class="t">Its results: the most good for the most people<small>Government 2 toward Autocracy; Technology 3 toward Accelerationist</small></span></li>
+      <li><span class="t">Following rules and duties, whatever the outcome<small>Rights 3 toward Liberty; Values 3 toward Traditional</small></span></li>
+      <li><span class="t">Being what a good person would do<small>Values 4 toward Traditional</small></span></li>
+      <li><span class="t">What God commands<small>Religion 8 toward Religious; Values 4 toward Traditional</small></span></li>
+    </ul>
+    <h3>Are there rights no majority may ever vote away?</h3>
+    <ul class="links">
+      <li><span class="t">Yes, some rights come before any vote<small>Rights 5 toward Liberty; Government 3 toward Democracy</small></span></li>
+      <li><span class="t">No, the people decide everything<small>Government 4 toward Democracy; Rights 4 toward Security</small></span></li>
+    </ul>
+    <h3>Left alone, are people mostly cooperative or mostly self interested?</h3>
+    <ul class="links">
+      <li><span class="t">Cooperative<small>Ownership 4 toward Collective; Rights 3 toward Liberty; Structure 3 toward Decentralised</small></span></li>
+      <li><span class="t">Self interested<small>Ownership 4 toward Private; Rights 4 toward Security; Economy 3 toward Market</small></span></li>
+    </ul>
+    <h3>Which label would you give yourself today?</h3>
+    <ul class="links">
+      <li><span class="t">Left wing<small>Economy 4 toward Planned; Ownership 4 toward Collective</small></span></li>
+      <li><span class="t">Liberal<small>Rights 4 toward Liberty; Values 3 toward Progressive</small></span></li>
+      <li><span class="t">Centrist<small>No change</small></span></li>
+      <li><span class="t">Conservative<small>Values 5 toward Traditional; Nation 3 toward Nationalist</small></span></li>
+      <li><span class="t">Libertarian<small>Economy 5 toward Market; Rights 5 toward Liberty</small></span></li>
+      <li><span class="t">Nationalist<small>Nation 6 toward Nationalist; Immigration 4 toward Assimilationist</small></span></li>
+      <li><span class="t">None of these<small>No change</small></span></li>
+    </ul>
+    <h3>Which kind of rule do you trust most?</h3>
+    <ul class="links">
+      <li><span class="t">Democracy: decided by votes<small>Government 5 toward Democracy</small></span></li>
+      <li><span class="t">A strong leader who gets things done<small>Government 7 toward Autocracy; Rights 3 toward Security</small></span></li>
+      <li><span class="t">As little government as possible, or none<small>Government 4 toward Democracy; Structure 6 toward Decentralised; Rights 5 toward Liberty</small></span></li>
+    </ul>
+
+    <h2 id="placements">Where the ideology and party numbers come from</h2>
+    <p>Each ideology is described from the text that founded it, and the text is named on its page. Each party is placed from one named document, such as a manifesto or founding programme, and not from how it governed. The 13 numbers given to each are editorial estimates of what that text says. A change needs a reason from the text, and anyone can <a href="https://github.com/ethoscales/ethoscales/issues/new?template=correct-placement.yml" rel="noopener">suggest a correction</a>.</p>
+
+    <h2 id="limits">What the test cannot tell you</h2>
+    <ul class="plain">
+      <li>It is a model. The effect of each statement and the position of each ideology are judgement calls made by the editors, not measurements.</li>
+      <li>It has not been validated against a population sample, so it cannot say how common your views are.</li>
+      <li>Agreeing with a statement is not the same as acting on it, and a five step scale cannot show how much an issue matters to you.</li>
+      <li>Thirteen numbers cannot hold a whole body of thought. Two ideologies with similar scores can disagree deeply about why.</li>
+      <li>The statements are written in English and lean on debates familiar in Europe and North America.</li>
+      <li>Being matched with an ideology describes where your answers fall. It does not mean you would accept everything written or done in its name.</li>
+    </ul>
+
+    <h2 id="device">What stays on your device</h2>
+    <p>Your answers are scored in your browser. Your place in an unfinished test, the answers behind your last result and a list of up to thirty past results are kept in your browser's own storage so the site can explain a result and show what changed over time. None of it is sent anywhere, and Forget my history on the results page removes it. The <a href="legal.html#cookies">privacy notice</a> has the full list.</p>
+
+    <h2 id="others">How this compares with other tests</h2>
+    <p>The Political Compass places people on two axes, 8values on four and 9Axes on nine. EthosScales uses 13, names the text each ideology is defined from, and publishes its scoring in full on this page. More axes are not automatically better: they separate people a two axis chart puts in the same corner, at the cost of a longer test and more editorial judgement.</p>
+
+    <h2 id="statements">Every statement and what it moves</h2>
+    <p>The number after each axis is the effect of Strongly Agree. The other answers scale it by their weight.</p>
+    <div class="scroll"><table class="statements">
+      <thead><tr><th>No.</th><th>Statement</th><th>Moves</th><th>Used in</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><th>Free markets run an economy better than government planners ever could.</th><td>Economy 2.0 toward Market; Structure 1.0 toward Decentralised</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">2</td><th>By law, the workers should hold the controlling share of any company with more than 50 employees.</th><td>Ownership 2.0 toward Collective; Economy 1.0 toward Planned; Government 0.5 toward Democracy</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">3</td><th>People should have the legal right to hide all their money and payments from the tax office using encryption.</th><td>Rights 2.0 toward Liberty; Economy 1.5 toward Market; Structure 1.0 toward Decentralised</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">4</td><th>A capable leader who answers to no parliament will govern better than any elected assembly.</th><td>Government 2.0 toward Autocracy; Structure 1.0 toward Centralised</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">5</td><th>A region should be able to leave its country by a simple majority vote of its residents.</th><td>Structure 2.0 toward Decentralised; Nation 1.0 toward Internationalist</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">6</td><th>A country should make its own essential goods at home, even if that makes things much more expensive.</th><td>Nation 2.0 toward Nationalist; Economy 1.0 toward Planned</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">7</td><th>Immigrants should be expected to adopt the language and customs of their new country, not keep separate ones.</th><td>Immigration 2.0 toward Assimilationist; Nation 1.0 toward Nationalist</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">8</td><th>A local community should be able to enforce its traditional values and ban speech that attacks its heritage.</th><td>Values 2.0 toward Traditional; Rights 1.0 toward Security; Immigration 1.0 toward Assimilationist; Structure 1.0 toward Decentralised</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">9</td><th>The most powerful AI should have to be open source, free for anyone to copy, even if that spreads dangerous abilities faster.</th><td>Technology 2.0 toward Accelerationist; Structure 1.0 toward Decentralised; Rights 0.5 toward Liberty</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">10</td><th>We should deliberately shrink industry to protect the planet, even if the economy stops growing.</th><td>Environment 2.0 toward Environmentalist; Technology 1.5 toward Precautionary; Economy 1.0 toward Planned</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">11</td><th>Laws should rest on religious moral teaching.</th><td>Religion 2.0 toward Religious; Values 1.0 toward Traditional</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">12</td><th>Every young citizen should complete a period of compulsory military service.</th><td>Military 2.0 toward Militarist; Nation 1.0 toward Nationalist; Rights 0.5 toward Security</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">13</td><th>Tariffs on imported goods are worth it if they protect jobs at home.</th><td>Trade 2.0 toward Protectionist; Nation 0.5 toward Nationalist; Economy 0.5 toward Planned</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">14</td><th>The government should own the power grid and heavy industry, and run them with automated systems.</th><td>Economy 2.0 toward Planned; Ownership 1.5 toward Collective; Structure 1.0 toward Centralised; Technology 1.0 toward Accelerationist</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">15</td><th>Someone who builds a company from nothing has the moral right to pass all of it to their children untaxed.</th><td>Ownership 2.0 toward Private; Values 0.5 toward Traditional</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">16</td><th>Police should be able to use facial recognition in every public space if it measurably reduces violent crime.</th><td>Rights 2.0 toward Security; Technology 0.5 toward Accelerationist</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">17</td><th>Major laws should be decided directly by citizens in referendums, not by representatives.</th><td>Government 2.0 toward Democracy; Structure 0.5 toward Decentralised</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">18</td><th>One national standard for schools, policing and healthcare is better than letting each region set its own.</th><td>Structure 2.0 toward Centralised</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">19</td><th>A world body should set environmental limits for every country and punish those that break them, by force if needed.</th><td>Nation 2.0 toward Internationalist; Environment 2.0 toward Environmentalist; Structure 1.0 toward Centralised; Military 0.5 toward Militarist</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">20</td><th>A country is stronger when many distinct cultures live side by side under one law.</th><td>Immigration 2.0 toward Multiculturalist; Nation 0.5 toward Internationalist</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">21</td><th>Society should actively dismantle traditional gender roles.</th><td>Values 2.0 toward Progressive</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">22</td><th>Ethics boards should strictly control science, to stop technology changing what it means to be human.</th><td>Technology 2.0 toward Precautionary; Values 1.0 toward Traditional; Rights 0.5 toward Security</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">23</td><th>Human welfare should always come before the preservation of wilderness.</th><td>Environment 2.0 toward Industrialist</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">24</td><th>Religious symbols and prayer have no place in state schools.</th><td>Religion 2.0 toward Secular</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">25</td><th>It is never right to kill for a political cause, even to resist an invader.</th><td>Military 2.0 toward Pacifist</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">26</td><th>Countries grow richer when goods and money can cross borders freely.</th><td>Trade 2.0 toward Free Trade; Economy 0.5 toward Market</td><td>Quick, Full, Deep</td></tr>
+        <tr><td class="n">27</td><th>Money should be run by fixed computer code with a hard limit on supply, like Bitcoin, not by central banks.</th><td>Economy 1.5 toward Market; Structure 1.5 toward Decentralised; Technology 1.0 toward Accelerationist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">28</td><th>Land and natural resources should belong to the local community that lives on them, not to private owners or the national government.</th><td>Ownership 2.0 toward Collective; Structure 1.5 toward Decentralised; Environment 1.5 toward Environmentalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">29</td><th>In a crisis that threatens the country, a strong leader must be able to put down unrest and keep order.</th><td>Rights 1.5 toward Security; Government 2.0 toward Autocracy; Structure 1.0 toward Centralised</td><td>Full, Deep</td></tr>
+        <tr><td class="n">30</td><th>Voting should be restricted to people who pass a test of civic and economic knowledge.</th><td>Government 1.5 toward Autocracy</td><td>Full, Deep</td></tr>
+        <tr><td class="n">31</td><th>Employers and workers in each industry should be organised into one state recognised body that settles wages without strikes or lockouts.</th><td>Structure 1.5 toward Centralised; Economy 1.0 toward Planned; Government 1.0 toward Autocracy</td><td>Full, Deep</td></tr>
+        <tr><td class="n">32</td><th>A citizen owes more to their own countrymen than to strangers abroad.</th><td>Nation 2.0 toward Nationalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">33</td><th>Protecting a country's culture matters more than global trade or bringing in foreign workers.</th><td>Immigration 1.5 toward Assimilationist; Nation 1.5 toward Nationalist; Values 1.0 toward Traditional; Economy 0.5 toward Planned</td><td>Full, Deep</td></tr>
+        <tr><td class="n">34</td><th>Customs that have lasted for centuries usually hold more wisdom than the reforms meant to replace them.</th><td>Values 2.0 toward Traditional</td><td>Full, Deep</td></tr>
+        <tr><td class="n">35</td><th>Gene editing and brain implants for humans should have no regulation at all. Let people buy what they want.</th><td>Technology 2.0 toward Accelerationist; Economy 1.5 toward Market; Values 1.0 toward Progressive</td><td>Full, Deep</td></tr>
+        <tr><td class="n">36</td><th>Rivers, forests and species should have legal rights that can be defended in court against human interests.</th><td>Environment 2.0 toward Environmentalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">37</td><th>A society that loses its faith will lose its morals.</th><td>Religion 2.0 toward Religious; Values 1.0 toward Traditional</td><td>Full, Deep</td></tr>
+        <tr><td class="n">38</td><th>A nation that will not use force abroad to protect its interests will lose them.</th><td>Military 2.0 toward Militarist; Nation 1.0 toward Nationalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">39</td><th>A country should be able to feed, arm and power itself without relying on imports.</th><td>Trade 2.0 toward Protectionist; Nation 1.0 toward Nationalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">40</td><th>During any shortage, the state should set the prices of essentials such as food, rent and energy.</th><td>Economy 2.0 toward Planned; Ownership 0.5 toward Collective</td><td>Full, Deep</td></tr>
+        <tr><td class="n">41</td><th>Owning something should require actually using or occupying it. Absentee landlords and idle shareholders have no real claim.</th><td>Ownership 1.5 toward Collective; Economy 0.5 toward Planned</td><td>Full, Deep</td></tr>
+        <tr><td class="n">42</td><th>Adults should be free to use any drug, however dangerous, without legal penalty.</th><td>Rights 2.0 toward Liberty; Values 1.0 toward Progressive</td><td>Full, Deep</td></tr>
+        <tr><td class="n">43</td><th>A country should be run like a company, with a chief executive who answers to its owners and not to voters.</th><td>Government 2.0 toward Autocracy; Ownership 1.0 toward Private; Economy 1.0 toward Market</td><td>Full, Deep</td></tr>
+        <tr><td class="n">44</td><th>National borders should be replaced by online communities you choose to join, each with its own laws and passport.</th><td>Structure 2.0 toward Decentralised; Nation 2.0 toward Internationalist; Technology 1.0 toward Accelerationist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">45</td><th>National armies should eventually be replaced by a single world government able to keep the peace.</th><td>Nation 2.0 toward Internationalist; Structure 1.0 toward Centralised; Military 1.0 toward Pacifist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">46</td><th>State schools should teach minority children in their own mother tongue where families want it.</th><td>Immigration 2.0 toward Multiculturalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">47</td><th>The family built around marriage and children deserves special support in law and tax.</th><td>Values 2.0 toward Traditional</td><td>Full, Deep</td></tr>
+        <tr><td class="n">48</td><th>The government should pay to replace human workers with machines in every job where it is possible.</th><td>Technology 1.5 toward Accelerationist; Environment 1.0 toward Industrialist; Economy 0.5 toward Planned</td><td>Full, Deep</td></tr>
+        <tr><td class="n">49</td><th>Nuclear power and large scale engineering are the right answer to the climate problem.</th><td>Environment 1.5 toward Industrialist; Technology 1.5 toward Accelerationist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">50</td><th>Religious organisations should pay the same taxes and obey the same equality laws as any other body.</th><td>Religion 2.0 toward Secular</td><td>Full, Deep</td></tr>
+        <tr><td class="n">51</td><th>Military spending should be cut to the bare minimum needed to defend the country's own territory.</th><td>Military 1.5 toward Pacifist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">52</td><th>Shoppers should be free to buy the cheapest product, wherever in the world it was made.</th><td>Trade 2.0 toward Free Trade; Rights 0.5 toward Liberty</td><td>Full, Deep</td></tr>
+        <tr><td class="n">53</td><th>Tariffs and import quotas cost ordinary people more than the industries they protect are worth.</th><td>Economy 1.5 toward Market; Nation 1.5 toward Internationalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">54</td><th>Companies should be allowed to run their own self governing zones, with their own police and courts.</th><td>Ownership 2.0 toward Private; Structure 1.5 toward Decentralised; Government 1.0 toward Autocracy; Nation 1.0 toward Internationalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">55</td><th>Speech that insults a religion or a nation should stay legal, even when it causes public outrage.</th><td>Rights 2.0 toward Liberty; Religion 1.0 toward Secular; Nation 0.5 toward Internationalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">56</td><th>Councils elected in each workplace should hold political power in place of a professional parliament.</th><td>Government 1.5 toward Democracy; Ownership 1.5 toward Collective; Structure 1.0 toward Decentralised</td><td>Full, Deep</td></tr>
+        <tr><td class="n">57</td><th>Most decisions now made by national governments should be made by towns and neighbourhood assemblies.</th><td>Structure 2.0 toward Decentralised; Government 1.0 toward Democracy</td><td>Full, Deep</td></tr>
+        <tr><td class="n">58</td><th>Working people of all countries have more in common with each other than with the rich of their own nation.</th><td>Nation 2.0 toward Internationalist; Ownership 1.0 toward Collective</td><td>Full, Deep</td></tr>
+        <tr><td class="n">59</td><th>Religious and ethnic communities should be allowed their own courts for family matters such as marriage and inheritance.</th><td>Immigration 2.0 toward Multiculturalist; Religion 1.0 toward Religious; Structure 1.0 toward Decentralised</td><td>Full, Deep</td></tr>
+        <tr><td class="n">60</td><th>Each generation should feel free to rewrite the moral rules it inherited.</th><td>Values 2.0 toward Progressive</td><td>Full, Deep</td></tr>
+        <tr><td class="n">61</td><th>A powerful new technology should be banned until it has been proven safe.</th><td>Technology 2.0 toward Precautionary</td><td>Full, Deep</td></tr>
+        <tr><td class="n">62</td><th>The world would be better with far fewer people in it.</th><td>Environment 2.0 toward Environmentalist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">63</td><th>The state should recognise one faith as the spiritual foundation of the nation.</th><td>Religion 2.0 toward Religious; Nation 1.0 toward Nationalist; Immigration 1.0 toward Assimilationist</td><td>Full, Deep</td></tr>
+        <tr><td class="n">64</td><th>War and struggle bring out the highest qualities in a people.</th><td>Military 2.0 toward Militarist; Values 0.5 toward Traditional</td><td>Full, Deep</td></tr>
+        <tr><td class="n">65</td><th>Foreign companies should not be allowed to buy up key national industries.</th><td>Trade 2.0 toward Protectionist; Nation 1.0 toward Nationalist; Ownership 0.5 toward Collective</td><td>Full, Deep</td></tr>
+        <tr><td class="n">66</td><th>The government should guarantee a job to everyone who wants one.</th><td>Economy 2.0 toward Planned; Ownership 0.5 toward Collective</td><td>Deep</td></tr>
+        <tr><td class="n">67</td><th>There should be a cap on how much wealth one person can own.</th><td>Ownership 2.0 toward Collective; Economy 1.0 toward Planned</td><td>Deep</td></tr>
+        <tr><td class="n">68</td><th>The government should be able to read private messages when it is investigating terrorism.</th><td>Rights 2.0 toward Security</td><td>Deep</td></tr>
+        <tr><td class="n">69</td><th>Voters should be able to remove an elected politician at any time by public vote.</th><td>Government 2.0 toward Democracy</td><td>Deep</td></tr>
+        <tr><td class="n">70</td><th>Taxes should mostly be raised and spent by local councils, not the national government.</th><td>Structure 2.0 toward Decentralised</td><td>Deep</td></tr>
+        <tr><td class="n">71</td><th>Anyone should be free to live and work in any country they choose.</th><td>Nation 2.0 toward Internationalist; Immigration 1.0 toward Multiculturalist</td><td>Deep</td></tr>
+        <tr><td class="n">72</td><th>A country needs one shared language that everyone is expected to speak in public life.</th><td>Immigration 2.0 toward Assimilationist; Nation 0.5 toward Nationalist</td><td>Deep</td></tr>
+        <tr><td class="n">73</td><th>Same sex couples should have exactly the same rights as everyone else, including to marry and adopt.</th><td>Values 2.0 toward Progressive; Religion 0.5 toward Secular</td><td>Deep</td></tr>
+        <tr><td class="n">74</td><th>Building artificial intelligence smarter than humans should be stopped until we know it is safe.</th><td>Technology 2.0 toward Precautionary</td><td>Deep</td></tr>
+        <tr><td class="n">75</td><th>Economic growth should come before environmental protection.</th><td>Environment 2.0 toward Industrialist</td><td>Deep</td></tr>
+        <tr><td class="n">76</td><th>Religious leaders should have a say in how the country is governed.</th><td>Religion 2.0 toward Religious; Government 0.5 toward Autocracy</td><td>Deep</td></tr>
+        <tr><td class="n">77</td><th>My country should have a military strong enough to defeat any rival.</th><td>Military 2.0 toward Militarist; Nation 1.0 toward Nationalist</td><td>Deep</td></tr>
+        <tr><td class="n">78</td><th>Free trade deals mostly benefit big corporations at the expense of ordinary workers.</th><td>Trade 2.0 toward Protectionist; Economy 0.5 toward Planned</td><td>Deep</td></tr>
+        <tr><td class="n">79</td><th>Rent control does more harm than good.</th><td>Economy 2.0 toward Market</td><td>Deep</td></tr>
+        <tr><td class="n">80</td><th>What you earn is yours. Taxing it to give to others is a form of theft.</th><td>Ownership 2.0 toward Private; Economy 1.5 toward Market</td><td>Deep</td></tr>
+        <tr><td class="n">81</td><th>People should be free to own firearms for self defence.</th><td>Rights 2.0 toward Liberty</td><td>Deep</td></tr>
+        <tr><td class="n">82</td><th>Experts should make the big decisions, because most voters do not understand the issues.</th><td>Government 2.0 toward Autocracy</td><td>Deep</td></tr>
+        <tr><td class="n">83</td><th>A country works best when one capital makes the important decisions.</th><td>Structure 2.0 toward Centralised</td><td>Deep</td></tr>
+        <tr><td class="n">84</td><th>My country should always put its own interests first, whatever other countries think.</th><td>Nation 2.0 toward Nationalist</td><td>Deep</td></tr>
+        <tr><td class="n">85</td><th>Public holidays should include the festivals of every major community in the country.</th><td>Immigration 2.0 toward Multiculturalist</td><td>Deep</td></tr>
+        <tr><td class="n">86</td><th>Children are better off raised by a married mother and father.</th><td>Values 2.0 toward Traditional; Religion 0.5 toward Religious</td><td>Deep</td></tr>
+        <tr><td class="n">87</td><th>Humanity should aim to settle other planets.</th><td>Technology 2.0 toward Accelerationist; Environment 1.0 toward Industrialist</td><td>Deep</td></tr>
+        <tr><td class="n">88</td><th>Eating meat should be phased out.</th><td>Environment 2.0 toward Environmentalist; Values 0.5 toward Progressive</td><td>Deep</td></tr>
+        <tr><td class="n">89</td><th>People do not need religion to be moral.</th><td>Religion 2.0 toward Secular</td><td>Deep</td></tr>
+        <tr><td class="n">90</td><th>Nuclear weapons should be abolished everywhere, even if my country has to go first.</th><td>Military 2.0 toward Pacifist; Nation 0.5 toward Internationalist</td><td>Deep</td></tr>
+        <tr><td class="n">91</td><th>Shielding a failing industry from foreign competition only delays the inevitable.</th><td>Trade 2.0 toward Free Trade; Economy 0.5 toward Market</td><td>Deep</td></tr>
+        <tr><td class="n">92</td><th>A government should plan which industries the country builds up over the next ten years.</th><td>Economy 2.0 toward Planned; Nation 0.5 toward Nationalist</td><td>Deep</td></tr>
+        <tr><td class="n">93</td><th>Housing should be owned mostly by communities and councils, not treated as an investment.</th><td>Ownership 2.0 toward Collective; Economy 1.0 toward Planned</td><td>Deep</td></tr>
+        <tr><td class="n">94</td><th>Someone who is a danger to the public should be held even before they commit a crime.</th><td>Rights 2.0 toward Security; Government 0.5 toward Autocracy</td><td>Deep</td></tr>
+        <tr><td class="n">95</td><th>Sixteen year olds should be allowed to vote.</th><td>Government 1.5 toward Democracy; Values 0.5 toward Progressive</td><td>Deep</td></tr>
+        <tr><td class="n">96</td><th>Large countries should be broken up into smaller ones.</th><td>Structure 2.0 toward Decentralised; Nation 0.5 toward Internationalist</td><td>Deep</td></tr>
+        <tr><td class="n">97</td><th>International courts should be able to overrule my country's own courts.</th><td>Nation 2.0 toward Internationalist; Structure 0.5 toward Centralised</td><td>Deep</td></tr>
+        <tr><td class="n">98</td><th>Too much diversity weakens the trust that holds a society together.</th><td>Immigration 2.0 toward Assimilationist</td><td>Deep</td></tr>
+        <tr><td class="n">99</td><th>Statues and place names that honour people we now condemn should be removed.</th><td>Values 2.0 toward Progressive</td><td>Deep</td></tr>
+        <tr><td class="n">100</td><th>Genetically modified food should be banned.</th><td>Technology 2.0 toward Precautionary; Environment 0.5 toward Environmentalist</td><td>Deep</td></tr>
+        <tr><td class="n">101</td><th>Humans have the right to use nature however best serves human needs.</th><td>Environment 2.0 toward Industrialist</td><td>Deep</td></tr>
+        <tr><td class="n">102</td><th>Schools should teach children religion as truth.</th><td>Religion 2.0 toward Religious; Values 1.0 toward Traditional</td><td>Deep</td></tr>
+        <tr><td class="n">103</td><th>Violence is sometimes the only way to achieve political change.</th><td>Military 1.5 toward Militarist</td><td>Deep</td></tr>
+        <tr><td class="n">104</td><th>The government should favour home grown firms when it spends public money.</th><td>Trade 2.0 toward Protectionist; Nation 0.5 toward Nationalist</td><td>Deep</td></tr>
+        <tr><td class="n">105</td><th>Minimum wage laws should be abolished.</th><td>Economy 2.0 toward Market</td><td>Deep</td></tr>
+        <tr><td class="n">106</td><th>Private schools and private hospitals should be allowed to exist alongside public ones.</th><td>Ownership 1.5 toward Private; Economy 1.0 toward Market</td><td>Deep</td></tr>
+        <tr><td class="n">107</td><th>Protest should stay legal even when it blocks roads and disrupts daily life.</th><td>Rights 2.0 toward Liberty</td><td>Deep</td></tr>
+        <tr><td class="n">108</td><th>A head of state who inherits the role is more stable than one who has to win elections.</th><td>Government 2.0 toward Autocracy; Values 1.0 toward Traditional</td><td>Deep</td></tr>
+        <tr><td class="n">109</td><th>In an emergency, the national government should be able to overrule any region or city.</th><td>Structure 2.0 toward Centralised; Rights 0.5 toward Security</td><td>Deep</td></tr>
+        <tr><td class="n">110</td><th>Schools should teach children to be proud of their country's history.</th><td>Nation 1.5 toward Nationalist; Values 1.0 toward Traditional</td><td>Deep</td></tr>
+        <tr><td class="n">111</td><th>Minority groups should have reserved seats in parliament.</th><td>Immigration 1.5 toward Multiculturalist; Government 0.5 toward Democracy</td><td>Deep</td></tr>
+        <tr><td class="n">112</td><th>Schools should teach respect for authority before anything else.</th><td>Values 2.0 toward Traditional; Rights 0.5 toward Security</td><td>Deep</td></tr>
+        <tr><td class="n">113</td><th>If technology could let people live for centuries, we should pursue it.</th><td>Technology 2.0 toward Accelerationist; Values 0.5 toward Progressive</td><td>Deep</td></tr>
+        <tr><td class="n">114</td><th>Fossil fuels should be banned within ten years, whatever it costs.</th><td>Environment 2.0 toward Environmentalist; Economy 0.5 toward Planned</td><td>Deep</td></tr>
+        <tr><td class="n">115</td><th>Governments should never fund religious schools.</th><td>Religion 2.0 toward Secular</td><td>Deep</td></tr>
+        <tr><td class="n">116</td><th>Selling weapons to other countries should be banned.</th><td>Military 2.0 toward Pacifist</td><td>Deep</td></tr>
+        <tr><td class="n">117</td><th>A single global market with no customs barriers would be good for humanity.</th><td>Trade 2.0 toward Free Trade; Nation 1.0 toward Internationalist</td><td>Deep</td></tr>
+        <tr><td class="n">118</td><th>Competition between businesses does more for ordinary people than any government programme.</th><td>Economy 2.0 toward Market</td><td>Deep</td></tr>
+        <tr><td class="n">119</td><th>Inventions and creative works should become free for everyone to use after a short time.</th><td>Ownership 1.5 toward Collective; Technology 0.5 toward Accelerationist</td><td>Deep</td></tr>
+        <tr><td class="n">120</td><th>A national ID card that everyone must carry would make the country safer.</th><td>Rights 1.5 toward Security; Structure 1.0 toward Centralised</td><td>Deep</td></tr>
+        <tr><td class="n">121</td><th>Opposition parties should always be free to organise, even ones that want to end democracy.</th><td>Government 1.5 toward Democracy; Rights 1.5 toward Liberty</td><td>Deep</td></tr>
+        <tr><td class="n">122</td><th>Small independent groups working together get more done than one big organisation.</th><td>Structure 1.5 toward Decentralised</td><td>Deep</td></tr>
+        <tr><td class="n">123</td><th>Rich countries have a duty to give a serious share of their wealth to poor ones.</th><td>Nation 1.5 toward Internationalist; Ownership 0.5 toward Collective</td><td>Deep</td></tr>
+        <tr><td class="n">124</td><th>Becoming a citizen should require passing a test on the country's history and values.</th><td>Immigration 1.5 toward Assimilationist; Nation 1.0 toward Nationalist</td><td>Deep</td></tr>
+        <tr><td class="n">125</td><th>Abortion should be legal and easy to get.</th><td>Values 2.0 toward Progressive; Religion 1.0 toward Secular; Rights 0.5 toward Liberty</td><td>Deep</td></tr>
+        <tr><td class="n">126</td><th>Social media has done more harm than good and should be heavily restricted.</th><td>Technology 1.5 toward Precautionary; Rights 1.0 toward Security</td><td>Deep</td></tr>
+        <tr><td class="n">127</td><th>Large areas of land should be returned to the wild and closed to people.</th><td>Environment 2.0 toward Environmentalist</td><td>Deep</td></tr>
+        <tr><td class="n">128</td><th>A nation is strongest when its people share one faith.</th><td>Religion 2.0 toward Religious; Immigration 1.0 toward Assimilationist</td><td>Deep</td></tr>
+        <tr><td class="n">129</td><th>Soldiers deserve more respect than any other profession.</th><td>Military 2.0 toward Militarist; Values 0.5 toward Traditional</td><td>Deep</td></tr>
+        <tr><td class="n">130</td><th>New industries need protection from foreign rivals until they are strong enough to compete.</th><td>Trade 2.0 toward Protectionist; Economy 0.5 toward Planned</td><td>Deep</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="cta">
+      <a class="btn" href="./">Take the test</a>
+      <a class="btn alt" href="tests.html">Try a short test</a>
+    </div>
+    <p class="note">The code, the statements and the ideology data are open under the MIT licence on <a href="https://github.com/ethoscales/ethoscales" rel="noopener">GitHub</a>.</p>
+  </main>
+  <footer class="bottom">
+    <p><a href="./">Take the test</a> <a href="ideologies.html">All ideologies</a> <a href="parties.html">All parties</a> <a href="tests.html">Short tests</a> <a href="methodology.html">How it works</a> <a href="changelog.html">What is new</a> <a href="legal.html">Terms, privacy and cookies</a></p>
+    <p>Positions are editorial estimates, and describing an ideology does not endorse it.</p>
+  </footer>
+  <script>
+    // An anonymous tally of page reads: adds one to a number, with no cookie and nothing about the reader.
+    if (location.hostname === 'ethoscales.github.io' && !navigator.webdriver) {
+      try { fetch('https://abacus.jasoncameron.dev/hit/ethoscales/page-reads', { mode: 'no-cors', keepalive: true }).catch(function () {}); } catch (e) {}
+    }
+  </script>
+</body>
+</html>

@@ -245,7 +245,7 @@
   /* 2. URL STATE (share links)                                          */
   /* ------------------------------------------------------------------ */
 
-  function writeScoresToUrl(scores) {
+  function writeScoresToUrl(scores, replace) {
     const params = new URLSearchParams();
     AXES.forEach((a) => params.set(a.param, scores[a.key]));
     if (state.challenge.target) {
@@ -253,7 +253,7 @@
       if (state.challenge.best !== null) params.set('best', state.challenge.best);
     }
     try {
-      window.history.pushState({}, '', '?' + params.toString());
+      window.history[replace ? 'replaceState' : 'pushState']({}, '', '?' + params.toString());
     } catch (err) {
       // Some browsers block pushState on file:// pages. The app still works.
       console.warn('Could not update URL:', err);
@@ -371,10 +371,13 @@
     if (shared) {
       state.scores = shared;
       state.matches = matchIdeologies(shared);
+      // A result this browser made comes back with its answers, so it can still be explained and edited.
+      if (!state.answers.length && !fromLink.target) restoreRun(shared);
       showView('results');
       renderResults(state.answers.length ? 'From your answers' : 'Loaded from a share link');
     } else {
       showView('landing');
+      renderLastResult();
     }
   }
 
@@ -454,6 +457,76 @@
   function clearProgress() {
     try { localStorage.removeItem(PROGRESS_KEY); } catch (err) { /* storage unavailable */ }
   }
+
+  /* The last finished test and a short history of results are kept in this browser only.
+     Nothing here is ever sent anywhere, and Forget my history removes both. */
+  const LAST_KEY = 'ethoscales.last.v1';
+  const HISTORY_KEY = 'ethoscales.history.v1';
+  const HISTORY_MAX = 30;
+  const sameScores = (a, b) => Boolean(a && b) && AXIS_KEYS.every((k) => Number(a[k]) === Number(b[k]));
+  const validScores = (s) => Boolean(s) && typeof s === 'object' && AXIS_KEYS.every((k) => Number.isFinite(s[k]) && s[k] >= 0 && s[k] <= 100);
+
+  function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (err) { return null; }
+  }
+  function writeJson(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (err) { return false; }
+  }
+
+  /** Keep the answers behind the result on screen, so a reload can still explain and edit it. */
+  function saveRun() {
+    if (state.challenge.target || !state.answers.length) return;
+    writeJson(LAST_KEY, {
+      mode: state.mode, answers: state.answers, base: state.baseScores, scores: state.scores,
+      beliefs: state.survey ? state.survey.beliefs : null, about: state.survey ? state.survey.about : null
+    });
+  }
+
+  /** Bring the saved run back when the scores in the address are the ones it produced. */
+  function restoreRun(scores) {
+    const saved = readJson(LAST_KEY);
+    if (!saved || !MODES[saved.mode] || !Array.isArray(saved.answers) || !validScores(saved.scores) || !sameScores(saved.scores, scores)) return false;
+    const questions = MODES[saved.mode].questions();
+    if (saved.answers.length !== questions.length || !saved.answers.every((a) => RESPONSES.some((r) => r.weight === a))) return false;
+    const base = normalizeScores(computeRawScores(questions, saved.answers), computeBounds(questions));
+    const beliefs = saved.beliefs && typeof saved.beliefs === 'object' ? saved.beliefs : null;
+    const applied = beliefs ? applyBeliefs(base, beliefs) : { scores: base, changes: {} };
+    // The saved answers must really lead to these scores, or the explanation would be wrong.
+    if (!sameScores(applied.scores, scores)) return false;
+    state.mode = saved.mode;
+    state.questions = questions;
+    state.answers = saved.answers;
+    state.baseScores = base;
+    state.survey = beliefs ? { beliefs, about: saved.about && typeof saved.about === 'object' ? saved.about : {}, changes: applied.changes } : null;
+    return true;
+  }
+
+  function readHistory() {
+    const list = readJson(HISTORY_KEY);
+    if (!Array.isArray(list)) return [];
+    return list.filter((h) => h && validScores(h.scores) && MODES[h.mode] && Number.isFinite(Date.parse(h.t)));
+  }
+
+  /** Add the result on screen to the history. update: true rewrites the newest entry after an edit. */
+  function recordHistory(update) {
+    if (state.challenge.target || !state.answers.length) return;
+    const list = readHistory();
+    const entry = { t: new Date().toISOString(), mode: state.mode, scores: state.scores, match: state.matches[0].ideology.id };
+    const newest = list[list.length - 1];
+    if (update && newest) { entry.t = newest.t; list[list.length - 1] = entry; }
+    else if (!newest || !sameScores(newest.scores, entry.scores)) list.push(entry);
+    writeJson(HISTORY_KEY, list.slice(-HISTORY_MAX));
+  }
+
+  function forgetHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); localStorage.removeItem(LAST_KEY); } catch (err) { /* storage unavailable */ }
+    renderHistory();
+    renderLastResult();
+    toast('Your saved results were removed from this browser');
+  }
+
+  const resultLink = (scores) => '?' + AXES.map((a) => `${a.param}=${scores[a.key]}`).join('&');
+  const dayLabel = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   function startQuiz() {
     state.questions = MODES[state.mode].questions();
@@ -571,6 +644,8 @@
     }
     showView('survey');
     renderSurvey();
+    el.surveyReview.open = false;
+    renderAnswerReview(el.surveyReviewList);
   }
 
   /* ------------------------------------------------------------------ */
@@ -713,6 +788,8 @@
     state.partyShowAll = false;
     clearProgress();
     writeScoresToUrl(state.scores);
+    saveRun();
+    recordHistory(false);
     showView('results');
     renderResults(state.survey && Object.keys(state.survey.changes).length ? 'From your answers and beliefs' : 'From your answers');
     if (sent) toast('Thanks. Your anonymous result was added.');
@@ -725,7 +802,7 @@
   /* 6. RESULTS                                                          */
   /* ------------------------------------------------------------------ */
 
-  function renderResults(sourceLabel) {
+  function renderResults(sourceLabel, quiet) {
     const scores = state.scores;
     const top = state.matches[0];
 
@@ -740,14 +817,19 @@
 
     renderMatchCard(top);
     renderHighlights(scores);
-    countUpHighlights();
-    revealVerdict();
-    revealSectionsOnScroll();
+    // quiet: an answer was just edited, so the page updates in place with no entrance animation.
+    if (!quiet) {
+      countUpHighlights();
+      revealVerdict();
+      revealSectionsOnScroll();
+    }
     renderFullRanking();
     renderCompare();
     renderFigure(top.ideology);
     renderAxisBars(scores);
     renderSaid();
+    renderAnswersPanel();
+    renderHistory();
     renderShelf();
     renderClassic(scores, top.ideology);
     renderParties();
@@ -1155,6 +1237,7 @@
           <div class="dual-bar" role="img" aria-label="${a.name}: ${fmt(low)}% ${a.low.label}, ${fmt(high)}% ${a.high.label}">
             <span data-w="${low}" style="width:50%;background:${a.color}"></span>
           </div>
+          ${renderWhy(a)}
         </div>`;
     }).join('');
 
@@ -1164,6 +1247,152 @@
         span.style.width = span.dataset.w + '%';
       });
     }));
+  }
+
+  /* ------------------------ Why you got each score ------------------------ */
+
+  const hasOwnAnswers = () => state.answers.length > 0 && state.questions.length === state.answers.length && !state.answers.some((a) => a === null || a === undefined);
+  const escapeHtml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const responseFor = (weight) => RESPONSES.find((r) => r.weight === weight);
+
+  /**
+   * How far each answer moved one axis, in points on its 0 to 100 scale.
+   * A score is 50 + raw / (2 * max) * 100, so one answer moves it by weight * effect / (2 * max) * 100.
+   */
+  function axisMoves(axisKey) {
+    const max = computeBounds(state.questions)[axisKey].max;
+    if (!max) return [];
+    return state.questions
+      .map((q, i) => ({ q, i, weight: state.answers[i], points: ((state.answers[i] || 0) * (q.effects[axisKey] || 0)) / (2 * max) * 100 }))
+      .filter((m) => Math.abs(m.points) >= 0.05)
+      .sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
+  }
+
+  /** The fold under each axis bar: the answers that moved that score the most. Only for a test taken in this browser. */
+  function renderWhy(axis) {
+    if (!hasOwnAnswers()) return '';
+    const moves = axisMoves(axis.key);
+    const nudge = state.survey && state.survey.changes[axis.key];
+    if (!moves.length && !nudge) return '';
+    const toward = (points) => `${fmt(Math.abs(points))} toward ${(points > 0 ? axis.high : axis.low).short}`;
+    const rows = moves.slice(0, 5).map((m) => `
+      <li><span class="st">${escapeHtml(m.q.text)}</span><span class="mv"><b>${responseFor(m.weight).label}</b> ${toward(m.points)}</span></li>`).join('');
+    const rest = moves.length > 5 ? `<li class="more">${moves.length - 5} more answers moved this axis by smaller amounts. Every one is listed under Your answers.</li>` : '';
+    const belief = nudge ? `<li class="more">Your belief answers at the end added ${toward(nudge)}.</li>` : '';
+    return `
+      <details class="why">
+        <summary>What moved this</summary>
+        <ul>${rows}${rest}${belief}</ul>
+      </details>`;
+  }
+
+  /** What one statement moves, in words: "Economy toward Market, Structure toward Decentralised". */
+  function effectLine(q, weight) {
+    return Object.keys(q.effects).filter((k) => AXIS_BY_KEY[k]).map((k) => {
+      const axis = AXIS_BY_KEY[k];
+      const sign = q.effects[k] * (weight || 1);
+      return `${axis.name} toward ${(sign > 0 ? axis.high : axis.low).short}`;
+    }).join(', ');
+  }
+
+  /** Every statement with the answer given, each one a row of five buttons that can change it. */
+  function renderAnswerReview(container) {
+    if (!container) return;
+    if (!hasOwnAnswers()) { container.innerHTML = ''; return; }
+    container.innerHTML = state.questions.map((q, i) => {
+      const axis = leadAxis(q);
+      const weight = state.answers[i];
+      const moved = weight === 0 ? 'Neutral, so it moved nothing' : (weight > 0 ? 'Agreeing' : 'Disagreeing') + ' moved ' + effectLine(q, weight);
+      return `
+        <li>
+          <div class="rv-q"><span class="rv-n num" style="--c:${axis.color};--k:${axis.ink}">${i + 1}</span><p>${escapeHtml(q.text)}<small>${moved}</small></p></div>
+          <div class="rv-a" role="group" aria-label="Your answer to statement ${i + 1}">
+            ${RESPONSES.map((r) => `<button type="button" data-q="${i}" data-w="${r.weight}" aria-pressed="${r.weight === weight}"${r.weight === weight ? ' class="is-on"' : ''}>${r.label.replace(' / Unsure', '')}</button>`).join('')}
+          </div>
+        </li>`;
+    }).join('');
+  }
+
+  function renderAnswersPanel() {
+    const mine = hasOwnAnswers() && !state.challenge.target;
+    el.answersWrap.hidden = !mine;
+    renderAnswerReview(mine ? el.answersList : null);
+    if (!mine) el.answersList.innerHTML = '';
+  }
+
+  /** Change one answer from a review list and work the result out again. */
+  function editAnswer(button) {
+    const index = Number(button.dataset.q);
+    const weight = Number(button.dataset.w);
+    if (!hasOwnAnswers() || !state.questions[index] || !responseFor(weight) || state.answers[index] === weight) return;
+    const list = button.closest('ol');
+    const before = button.getBoundingClientRect().top;
+    state.answers[index] = weight;
+    state.baseScores = normalizeScores(computeRawScores(state.questions, state.answers), computeBounds(state.questions));
+
+    if (state.view === 'survey') {
+      // Before the result: only the list needs redrawing.
+      state.scores = state.baseScores;
+      state.matches = matchIdeologies(state.scores);
+      renderAnswerReview(list);
+    } else {
+      const applied = state.survey ? applyBeliefs(state.baseScores, state.survey.beliefs) : { scores: state.baseScores, changes: {} };
+      if (state.survey) state.survey.changes = applied.changes;
+      state.scores = applied.scores;
+      state.matches = matchIdeologies(state.scores);
+      writeScoresToUrl(state.scores, true);
+      saveRun();
+      recordHistory(true);
+      renderResults('From your edited answers', true);
+      toast(`Updated. Your closest match is ${state.matches[0].ideology.name}.`);
+    }
+    // Keep the edited row where it was on screen, and keep the keyboard on it.
+    const again = list.querySelector(`button[data-q="${index}"][data-w="${weight}"]`);
+    if (again) {
+      window.scrollBy(0, again.getBoundingClientRect().top - before);
+      again.focus({ preventScroll: true });
+    }
+  }
+
+  /* ------------------------- Your results over time ------------------------ */
+
+  function renderHistory() {
+    const list = readHistory();
+    const mine = hasOwnAnswers() && !state.challenge.target;
+    const at = list.findIndex((h) => sameScores(h.scores, state.scores));
+    el.historyWrap.hidden = !(mine && list.length);
+    if (el.historyWrap.hidden) { el.history.innerHTML = ''; return; }
+
+    const name = (id) => { const found = IDEOLOGIES.find((i) => i.id === id); return found ? found.name : 'Unknown'; };
+    const previous = at > 0 ? list[at - 1] : null;
+    let since = '<p class="hi-note">This is the first result saved in this browser. Take the test again another day and you will see here what changed.</p>';
+    if (previous) {
+      const moves = AXES.map((a) => ({ a, d: round1(state.scores[a.key] - previous.scores[a.key]) })).filter((m) => m.d !== 0)
+        .sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
+      const matchLine = previous.match === state.matches[0].ideology.id
+        ? `Your closest match is still <b>${escapeHtml(name(previous.match))}</b>.`
+        : `Your closest match went from <b>${escapeHtml(name(previous.match))}</b> to <b>${escapeHtml(state.matches[0].ideology.name)}</b>.`;
+      since = `<p class="hi-note">Since your result on ${dayLabel(previous.t)}, you are ${fmt(similarity(state.scores, previous.scores))}% alike to who you were then. ${matchLine}</p>` +
+        (moves.length ? `<ul class="changes">${moves.slice(0, 5).map((m) => `<li><span>${m.a.name}</span><span>${fmt(Math.abs(m.d))} toward ${(m.d > 0 ? m.a.high : m.a.low).short}</span></li>`).join('')}</ul>` : '');
+    }
+    const rows = list.slice().reverse().map((h) => {
+      const current = sameScores(h.scores, state.scores);
+      return `<li${current ? ' class="is-now"' : ''}><span class="when num">${dayLabel(h.t)}</span><span class="what">${escapeHtml(name(h.match))}<small>${MODES[h.mode].label}</small></span>${current ? '<span class="open">On screen</span>' : `<a class="open" href="${resultLink(h.scores)}">Open</a>`}</li>`;
+    }).join('');
+    el.history.innerHTML = `${since}
+      <ol class="hi-list">${rows}</ol>
+      <p class="hi-foot">Kept in this browser only, up to ${HISTORY_MAX} results. <button type="button" class="link-btn" data-forget>Forget my history</button></p>`;
+  }
+
+  /** On the start page: a line pointing back at the newest saved result. */
+  function renderLastResult() {
+    const node = el.lastResult;
+    if (!node) return;
+    const list = readHistory();
+    const newest = list[list.length - 1];
+    const found = newest && IDEOLOGIES.find((i) => i.id === newest.match);
+    node.hidden = !found;
+    node.innerHTML = found ? `Last time, on ${dayLabel(newest.t)}, you got <b>${escapeHtml(found.name)}</b>. <a href="${resultLink(newest.scores)}">Open that result</a>` : '';
   }
 
   /* ------------------- What you said vs what you scored ------------------- */
@@ -1821,7 +2050,7 @@
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = T.paper;
     ctx.font = `900 30px ${FONT_BODY}`;
-    ctx.fillText(spaced('I TOOK THE 12 AXIS POLITICS TEST'), W / 2, 112);
+    ctx.fillText(spaced(`I TOOK THE ${AXES.length} AXIS POLITICS TEST`), W / 2, 112);
     ctx.fillStyle = T.red;
     ctx.font = `120px ${FONT_DISPLAY}`;
     ctx.fillText('AND I GOT', W / 2, 232);
@@ -2176,6 +2405,31 @@
     return `${d.getUTCFullYear()}.${p(d.getUTCMonth() + 1)}.${p(d.getUTCDate())}`;
   }
 
+  /** The tall 1080 x 1920 version, for stories, on devices with no share sheet. */
+  async function downloadStoryCard() {
+    count('cards-saved');
+    try {
+      const canvas = await buildStoryCard();
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = `ethoscales-${state.matches[0].ideology.id}-story.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast('Story image downloaded');
+    } catch (err) {
+      console.error(err);
+      toast('Could not make the image. Try again.');
+    }
+  }
+
+  /** Print, or save as a PDF from the print dialog. The print styles keep the result and drop the controls. */
+  function printResult() {
+    // Sections that have not scrolled into view yet must not print as blanks.
+    document.querySelectorAll('#view-results .board > .will-reveal').forEach((node) => node.classList.add('is-in'));
+    window.print();
+  }
+
   async function downloadResultCard() {
     count('cards-saved');
     try {
@@ -2217,6 +2471,7 @@
     clearUrl();
     renderChallengeBanner();
     showView('landing');
+    renderLastResult();
   }
 
   function onKeyDown(e) {
@@ -2318,6 +2573,13 @@
     el.plotCaption = $('#plot-caption');
     el.compassGrid = $('#compass-grid');
     el.shareUrl = $('#share-url');
+    el.answersWrap = $('#answers-wrap');
+    el.answersList = $('#answers-list');
+    el.historyWrap = $('#history-wrap');
+    el.history = $('#history');
+    el.lastResult = $('#last-result');
+    el.surveyReview = $('#survey-review');
+    el.surveyReviewList = $('#survey-review-list');
     el.cardPreview = $('#card-preview');
     el.toast = $('#toast');
   }
@@ -2390,6 +2652,13 @@
       renderParties();
     });
     $('#btn-download').addEventListener('click', downloadResultCard);
+    $('#btn-story').addEventListener('click', downloadStoryCard);
+    $('#btn-print').addEventListener('click', printResult);
+    [el.answersList, el.surveyReviewList].forEach((list) => list.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-q]');
+      if (btn) editAnswer(btn);
+    }));
+    el.history.addEventListener('click', (e) => { if (e.target.closest('[data-forget]')) forgetHistory(); });
     $('#btn-retake').addEventListener('click', retake);
     $('#brand-link').addEventListener('click', (e) => { e.preventDefault(); retake(); });
     el.shareUrl.addEventListener('focus', () => el.shareUrl.select());

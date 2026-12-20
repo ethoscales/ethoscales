@@ -21,4 +21,4 @@ Ideologies live in `ideologies.js` and parties in `extras.js`. After a change, r
 node tools/build_pages.js
 ```
 
-That rebuilds the ideology pages, the indexes, the changelog, `llms.txt` and the sitemap. Open a pull request with the reason for each score you moved.
+That rebuilds the ideology pages, the indexes, the short tests page, the How it works page, the changelog, `llms.txt` and the sitemap. Run it after a change to `questions.js` too. Open a pull request with the reason for each score you moved.

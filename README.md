@@ -2,7 +2,7 @@
 
 A 13 axis political values test that runs entirely in your browser. Answer up to 130 statements, get your coordinates in thirteen dimensional ideology space, and see which of 242 ideologies you sit closest to. Every ideology is defined from its own founding text, not from how the word gets used online.
 
-No accounts and nothing that follows you around. Nothing about you is saved unless you choose to share it at the end.
+No accounts and nothing that follows you around. Your answers stay in your own browser, and nothing about you is sent anywhere unless you choose to share it at the end.
 
 **Live site:** https://ethoscales.github.io/ethoscales/
 
@@ -25,8 +25,14 @@ No accounts and nothing that follows you around. Nothing about you is saved unle
 * **A catalogue of all 242 ideologies** on the start page, grouped by family, each with its definition and source
 * **You vs a friend**: paste a friend's result link to see where you agree and clash
 * **Challenge a friend**: send a link and they are compared with you as soon as they finish, with no pasting. Or dare them to answer as another ideology and see who lands closest
+* **What moved this**: under each score, the answers that shifted it most and by how many points
+* **Your answers**: every statement with the answer you gave. Change any of them, before or after the result, and everything is worked out again
+* **Your results over time**: up to thirty past results kept in your own browser, with what moved since last time and a button that forgets them
+* **Short tests**: four tests of about twenty statements each, on the economy, society, the state and the future, at `tests.html`
+* **How it works**: a page with the formula, a worked example, the limits of the method and all 130 statements with the axes they move, at `methodology.html`
 * **Share links**: your whole result lives in the URL
-* **Result card**: a 1080x1350 PNG with the thinker's portrait and a QR code that opens your result
+* **Result card**: a 1080x1350 PNG with the thinker's portrait and a QR code that opens your result, and a 1080x1920 story image
+* **Print or save as PDF**: a print layout that keeps the result and drops the controls
 * **Keyboard controls**: `1` to `5` to answer, left arrow to go back, `Enter` to start
 
 ## The thirteen axes
@@ -69,6 +75,10 @@ ethoscales/
 ├── extras.js         The survey questions and the party list
 ├── dodecahedron.js   The twelve faced map
 ├── app.js            The engine: quiz flow, math, charts, sharing, card export
+├── focus.js          The short tests
+├── tests.html        The short tests page (built)
+├── methodology.html  How it works: the formula and every statement (built)
+├── docs/             COMPETITORS.md, a comparison with other tests
 ├── legal.html        Terms, privacy and cookies
 ├── changelog.html    Every change, newest first (built from tools/changelog.json)
 ├── ideology/         One plain page per ideology, built by tools/build_pages.js
@@ -81,7 +91,7 @@ ethoscales/
 ├── figures/          Portraits, plus credits.json and CREDITS.md
 └── tools/
     ├── fetch_figures.py   Downloads freely licensed portraits from Wikimedia Commons
-    ├── build_pages.js     Builds the ideology pages, indexes, llms.txt and the sitemap
+    ├── build_pages.js     Builds the ideology pages, indexes, short tests page, How it works page, llms.txt and the sitemap
     ├── changelog.json     The history shown on the changelog page
     └── collector.gs       Google Apps Script that saves shared survey rows to a sheet
 ```
@@ -105,6 +115,16 @@ D = sqrt( (you.econ - a.econ)^2 + (you.own - a.own)^2 + ... )
 ```
 
 The smallest distance wins. The match score is `max(0, 100 - D / (2 * sqrt(axes / 6)))`. The square root term keeps the score on the same scale no matter how many axes there are.
+
+## What is kept in your browser
+
+Three things are saved in the browser's own storage so the result can be explained and compared: your place in an unfinished test, the answers behind your last finished test, and a list of up to thirty past results. The keys are `ethoscales.progress.v1`, `ethoscales.last.v1` and `ethoscales.history.v1`. None of it is sent anywhere. Forget my history on the results page removes the last two. A dare is role play, so it is never saved.
+
+The points shown under What moved this are exact. A score is `50 + raw / (2 * max) * 100`, so one answer moves an axis by `weight * effect / (2 * max) * 100` points.
+
+## The short tests
+
+`focus.js` runs four short tests on `tests.html`. Each takes the statements led by its axes from `questions.js`, about twenty in all, and scores them with the same formula on those axes only. The closest ideologies are found on those axes alone, with joke entries and the entries marked `restricted` left out. Nothing is stored, and a result lives in the address as `tests.html?t=economy&s=40,55.5,60`.
 
 ## The survey and the statistics
 
@@ -176,7 +196,7 @@ The script looks everyone up in a few batched requests and pauses between downlo
 
 The test itself is one page, which gives a search engine very little to read. So `tools/build_pages.js` writes a plain page for every ideology, answering the questions people actually type: what it is, what it believes, who founded it, whether it is left or right, and how it differs from its nearest neighbour. Each page carries structured data marking those up as questions and answers.
 
-It also writes an index of ideologies, a page of every party by country, `llms.txt` and the sitemap. Run it again whenever `ideologies.js` or `extras.js` changes:
+It also writes an index of ideologies, a page of every party by country, the short tests page, the How it works page, `llms.txt` and the sitemap. Run it again whenever `ideologies.js`, `extras.js` or `questions.js` changes:
 
 ```bash
 node tools/build_pages.js

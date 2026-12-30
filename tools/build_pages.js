@@ -192,7 +192,7 @@ function ideologyPage(i) {
 
     <h2>Ideologies closest to ${esc(i.name)}</h2>
     <ul class="links">
-      ${near.map((x) => `<li><a href="${x.o.id}.html">${esc(x.o.name)}</a><span>${x.m.toFixed(0)}% alike</span></li>`).join('\n      ')}
+      ${near.map((x) => `<li><a href="${x.o.id}.html">${esc(x.o.name)}</a>${hasPair(i.id, x.o.id) ? ` <a class="vs" href="../compare/${pairKey(i.id, x.o.id)}.html">compare</a>` : ''}<span>${x.m.toFixed(0)}% alike</span></li>`).join('\n      ')}
     </ul>
     <p>Its opposite on this map is <a href="${far.o.id}.html">${esc(far.o.name)}</a>, at ${far.m.toFixed(0)}%.</p>
 
@@ -245,6 +245,76 @@ function partiesPage() {
 }
 
 /* ------------------------------ llms.txt, sitemap ------------------------------ */
+
+/* ------------------------ Side by side comparisons ------------------------ */
+
+/** Pairs worth a page: each ideology against its three nearest neighbours, once. */
+function comparePairs() {
+  const seen = new Set(), pairs = [];
+  PAGES.forEach((i) => {
+    PAGES.filter((o) => o.id !== i.id).map((o) => ({ o, m: match(i.coords, o.coords) })).sort((x, y) => y.m - x.m).slice(0, 3).forEach((x) => {
+      const [a, c] = [i, x.o].sort((p, q) => p.id.localeCompare(q.id));
+      const key = a.id + '-vs-' + c.id;
+      if (!seen.has(key)) { seen.add(key); pairs.push({ key, a, b: c, m: x.m }); }
+    });
+  });
+  return pairs;
+}
+const PAIRS = comparePairs();
+const pairKey = (x, y) => [x, y].sort().join('-vs-');
+const hasPair = (x, y) => PAIRS.some((p) => p.key === pairKey(x, y));
+
+function comparePage(pair) {
+  const { a, b, m } = pair;
+  const url = `${SITE}compare/${pair.key}.html`;
+  const gaps = AXES.map((ax) => ({ ax, ga: a.coords[ax.key], gb: b.coords[ax.key], d: Math.abs(a.coords[ax.key] - b.coords[ax.key]) }));
+  const biggest = gaps.slice().sort((x, y) => y.d - x.d).slice(0, 3);
+  const closest = gaps.slice().sort((x, y) => x.d - y.d).slice(0, 2);
+  const word = (x, v) => (v >= 50 ? x.ax.high.label : x.ax.low.label);
+  const diffText = biggest.map((x) => `${x.ax.name}, where ${a.name} scores ${x.ga} (${word(x, x.ga)}) and ${b.name} scores ${x.gb} (${word(x, x.gb)})`).join('; ');
+  const sameText = closest.map((x) => `${x.ax.name} (${x.ga} and ${x.gb})`).join(' and ');
+  const answer = `${a.name} and ${b.name} are ${m.toFixed(0)}% alike on a 13 axis map. The biggest differences are on ${biggest.map((x) => x.ax.name).join(', ')}. They agree most on ${closest.map((x) => x.ax.name).join(' and ')}.`;
+  const faq = [
+    [`What is the difference between ${a.name} and ${b.name}?`, `${answer} In detail: ${diffText}.`],
+    [`Are ${a.name} and ${b.name} similar?`, `They are close but not the same: ${m.toFixed(0)}% alike. They sit nearly together on ${sameText}.`],
+    [`Where does ${a.name} come from?`, who(a)],
+    [`Where does ${b.name} come from?`, who(b)]
+  ];
+  function who(i) {
+    return i.source.note ? `${i.name} has no single founder. ${sentence(i.source.note)}` : `${i.name} is defined here from ${i.source.work} (${i.source.year}) by ${i.source.author}.`;
+  }
+  const rows = gaps.map((x) => `<tr><th scope="row">${esc(x.ax.name)}<small>${esc(x.ax.low.label)} to ${esc(x.ax.high.label)}</small></th><td class="n">${x.ga}</td><td class="n">${x.gb}</td><td>${x.d < 8 ? 'About the same' : `${x.ga > x.gb ? esc(a.name) : esc(b.name)} is more ${esc(word(x, x.ga > x.gb ? x.ga : x.gb))}`}</td></tr>`).join('\n          ');
+  const extra =
+    ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, an]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: an } })) }) +
+    ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'EthosScales', item: SITE },
+      { '@type': 'ListItem', position: 2, name: 'Ideologies', item: SITE + 'ideologies.html' },
+      { '@type': 'ListItem', position: 3, name: `${a.name} vs ${b.name}`, item: url }] });
+  return head({ title: `${a.name} vs ${b.name}: what is the difference? | EthosScales`, description: answer, url, extra, depth: 1 }) + `  <main>
+    <p class="crumb"><a href="../ideologies.html">Ideologies</a> / Compared</p>
+    <h1>${esc(a.name)} vs ${esc(b.name)}</h1>
+    <p class="answer">${esc(answer)}</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Axis</th><th scope="col">${esc(a.name)}</th><th scope="col">${esc(b.name)}</th><th scope="col">Difference</th></tr></thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>
+    </div>
+    <h2>${esc(a.name)}</h2>
+    <p>${esc(flow(a.desc))}</p>
+    <p class="src"><b>Defined from:</b> ${esc(sourceLine(a))}. <a href="../ideology/${a.id}.html">Read more on ${esc(a.name)}</a></p>
+    <h2>${esc(b.name)}</h2>
+    <p>${esc(flow(b.desc))}</p>
+    <p class="src"><b>Defined from:</b> ${esc(sourceLine(b))}. <a href="../ideology/${b.id}.html">Read more on ${esc(b.name)}</a></p>
+    <p class="cta"><a class="btn" href="../">See which one you are closer to</a></p>
+    <h2>Common questions</h2>
+    ${faq.map(([q, an]) => `<h3>${esc(q)}</h3>\n    <p>${esc(an)}</p>`).join('\n    ')}
+    <p class="note">Think this is wrong? <a href="${ISSUES}correct-placement.yml" rel="noopener">Suggest a correction</a>. The scores are editorial estimates.</p>
+  </main>
+` + foot(1);
+}
 
 function countriesPage() {
   const url = SITE + 'countries.html';
@@ -313,6 +383,7 @@ function sitemap() {
     [SITE, '1.0'], [SITE + 'ideologies.html', '0.9'], [SITE + 'parties.html', '0.8'], [SITE + 'countries.html', '0.8'],
     ...PAGES.map((i) => [`${SITE}ideology/${i.id}.html`, '0.7']),
     [SITE + 'changelog.html', '0.4'],
+    ...PAIRS.map((p) => [`${SITE}compare/${p.key}.html`, '0.5']),
     [SITE + 'legal.html', '0.2']
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -328,10 +399,14 @@ const dir = path.join(ROOT, 'ideology');
 fs.rmSync(dir, { recursive: true, force: true });
 fs.mkdirSync(dir);
 PAGES.forEach((i) => fs.writeFileSync(path.join(dir, i.id + '.html'), ideologyPage(i)));
+const cdir = path.join(ROOT, 'compare');
+fs.rmSync(cdir, { recursive: true, force: true });
+fs.mkdirSync(cdir);
+PAIRS.forEach((p) => fs.writeFileSync(path.join(cdir, p.key + '.html'), comparePage(p)));
 fs.writeFileSync(path.join(ROOT, 'ideologies.html'), ideologiesIndex());
 fs.writeFileSync(path.join(ROOT, 'parties.html'), partiesPage());
 fs.writeFileSync(path.join(ROOT, 'countries.html'), countriesPage());
 fs.writeFileSync(path.join(ROOT, 'changelog.html'), changelogPage());
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llmsTxt());
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());
-console.log(`Built ${PAGES.length} ideology pages, ideologies.html, parties.html, changelog.html, llms.txt and sitemap.xml`);
+console.log(`Built ${PAGES.length} ideology pages, ${PAIRS.length} comparisons, ideologies.html, parties.html, changelog.html, llms.txt and sitemap.xml`);

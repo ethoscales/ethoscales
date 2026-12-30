@@ -20,6 +20,7 @@
 - [All ideologies](https://ethoscales.github.io/ethoscales/ideologies.html): 229 pages, one per ideology, each with a definition, founder, founding text and 13 scores
 - [All parties](https://ethoscales.github.io/ethoscales/parties.html): 268 parties by country with the document each is placed from
 - [All countries](https://ethoscales.github.io/ethoscales/countries.html): 111 countries and historical states, each placed from its constitution or founding document
+- [All people](https://ethoscales.github.io/ethoscales/people.html): 212 leaders, thinkers and activists, each placed from one document of their own
 - [What is new](https://ethoscales.github.io/ethoscales/changelog.html): every change, newest first
 - [Terms, privacy and cookies](https://ethoscales.github.io/ethoscales/legal.html)
 

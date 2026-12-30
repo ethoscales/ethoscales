@@ -18,9 +18,10 @@ const data = (0, eval)(
   fs.readFileSync(path.join(ROOT, 'ideologies.js'), 'utf8') +
   fs.readFileSync(path.join(ROOT, 'extras.js'), 'utf8') +
   fs.readFileSync(path.join(ROOT, 'countries.js'), 'utf8') +
-  ';({ AXES, IDEOLOGIES, PARTIES, COUNTRIES })'
+  fs.readFileSync(path.join(ROOT, 'people.js'), 'utf8') +
+  ';({ AXES, IDEOLOGIES, PARTIES, COUNTRIES, PEOPLE })'
 );
-const { AXES, IDEOLOGIES, PARTIES, COUNTRIES } = data;
+const { AXES, IDEOLOGIES, PARTIES, COUNTRIES, PEOPLE } = data;
 const KEYS = AXES.map((a) => a.key);
 let credits = {};
 try { credits = JSON.parse(fs.readFileSync(path.join(ROOT, 'figures', 'credits.json'), 'utf8')); } catch (err) { /* no portraits yet */ }
@@ -95,6 +96,7 @@ ${extra}</head>
       <a href="${up}ideologies.html">Ideologies</a>
       <a href="${up}parties.html">Parties</a>
       <a href="${up}countries.html">Countries</a>
+      <a href="${up}people.html">People</a>
       <a class="go" href="${up}./">Take the test</a>
     </nav>
   </header>
@@ -104,7 +106,7 @@ ${extra}</head>
 function foot(depth = 0) {
   const up = '../'.repeat(depth);
   return `  <footer class="bottom">
-    <p><a href="${up}./">Take the test</a> <a href="${up}ideologies.html">All ideologies</a> <a href="${up}parties.html">All parties</a> <a href="${up}countries.html">All countries</a> <a href="${up}changelog.html">What is new</a> <a href="${up}legal.html">Terms, privacy and cookies</a></p>
+    <p><a href="${up}./">Take the test</a> <a href="${up}ideologies.html">All ideologies</a> <a href="${up}parties.html">All parties</a> <a href="${up}countries.html">All countries</a> <a href="${up}people.html">All people</a> <a href="${up}changelog.html">What is new</a> <a href="${up}legal.html">Terms, privacy and cookies</a></p>
     <p>Positions are editorial estimates, and describing an ideology does not endorse it.</p>
   </footer>
   <script>
@@ -331,6 +333,24 @@ function countriesPage() {
 ` + foot(0);
 }
 
+function peoplePage() {
+  const url = SITE + 'people.html';
+  const yr = (y) => (y < 0 ? `${-y} BC` : String(y));
+  const section = (title, test) => `<h2>${title}</h2>
+    <ul class="links wide">
+      ${PEOPLE.filter(test).sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<li><span class="t">${esc(p.name)}<small>${esc(p.role)}. ${esc(p.country)}. Placed from ${esc(p.doc)} (${yr(p.year)})</small></span></li>`).join('\n      ')}
+    </ul>`;
+  const n = PEOPLE.length;
+  return head({ title: `Which famous person thinks like you? ${n} figures on 13 axes | EthosScales`, description: `${n} leaders, thinkers and activists, from Plato to the present day, each placed on 13 political axes from one document of their own. Take the free test and see which one you match.`, url }) + `  <main>
+    <h1>Which famous person thinks like you?</h1>
+    <p class="answer">Each person here is placed from one named document of their own, such as a book, a speech or a platform they led, in their own words and not from what critics say. <a href="./">Take the free test</a> to see which of the ${n} you match.</p>
+    ${section('Leaders and officeholders', (p) => p.kind === 'leader')}
+    ${section('Thinkers, writers and activists', (p) => p.kind === 'thinker')}
+    <p class="note">Think a placement is wrong? <a href="${ISSUES}correct-placement.yml" rel="noopener">Suggest a correction</a>. The scores are editorial estimates, and a person can change their mind over a lifetime.</p>
+  </main>
+` + foot(0);
+}
+
 function changelogPage() {
   const url = SITE + 'changelog.html';
   const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -369,6 +389,7 @@ function llmsTxt() {
 - [All ideologies](${SITE}ideologies.html): ${PAGES.length} pages, one per ideology, each with a definition, founder, founding text and 13 scores
 - [All parties](${SITE}parties.html): ${PARTIES.length} parties by country with the document each is placed from
 - [All countries](${SITE}countries.html): ${COUNTRIES.length} countries and historical states, each placed from its constitution or founding document
+- [All people](${SITE}people.html): ${PEOPLE.length} leaders, thinkers and activists, each placed from one document of their own
 - [What is new](${SITE}changelog.html): every change, newest first
 - [Terms, privacy and cookies](${SITE}legal.html)
 
@@ -380,7 +401,7 @@ ${PAGES.map((i) => `- [${i.name}](${SITE}ideology/${i.id}.html): ${i.tagline}`).
 
 function sitemap() {
   const urls = [
-    [SITE, '1.0'], [SITE + 'ideologies.html', '0.9'], [SITE + 'parties.html', '0.8'], [SITE + 'countries.html', '0.8'],
+    [SITE, '1.0'], [SITE + 'ideologies.html', '0.9'], [SITE + 'parties.html', '0.8'], [SITE + 'countries.html', '0.8'], [SITE + 'people.html', '0.8'],
     ...PAGES.map((i) => [`${SITE}ideology/${i.id}.html`, '0.7']),
     [SITE + 'changelog.html', '0.4'],
     ...PAIRS.map((p) => [`${SITE}compare/${p.key}.html`, '0.5']),
@@ -406,6 +427,7 @@ PAIRS.forEach((p) => fs.writeFileSync(path.join(cdir, p.key + '.html'), compareP
 fs.writeFileSync(path.join(ROOT, 'ideologies.html'), ideologiesIndex());
 fs.writeFileSync(path.join(ROOT, 'parties.html'), partiesPage());
 fs.writeFileSync(path.join(ROOT, 'countries.html'), countriesPage());
+fs.writeFileSync(path.join(ROOT, 'people.html'), peoplePage());
 fs.writeFileSync(path.join(ROOT, 'changelog.html'), changelogPage());
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llmsTxt());
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap());

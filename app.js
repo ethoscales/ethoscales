@@ -89,6 +89,8 @@
     partyCountry: '',    // show only parties from this country ('' = any)
     partyShowAll: false, // long party lists are cut short until asked for
     countryTab: 'all',   // which tab of the country list is open
+    peopleTab: 'all',
+    peopleShowAll: false,
     countryShowAll: false,
     // A challenge from a friend's link: their scores to compare with, or an ideology to imitate.
     challenge: { vs: null, target: null, best: null },
@@ -845,6 +847,7 @@
     renderClassic(scores, top.ideology);
     renderParties();
     renderCountries();
+    renderPeople();
     // A link ending in #dodecahedron opens straight on that view.
     const toDodeca = window.location.hash === '#dodecahedron';
     if (toDodeca) state.plotMode = 'dodeca';
@@ -1397,6 +1400,59 @@
 
   function partyInitials(name) {
     return name.replace(/\b(of|the|and|for)\b/gi, '').split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 3).join('').toUpperCase();
+  }
+
+  /** Famous people, ranked by how close each is to a set of scores. */
+  let PEOPLE_CREDITS = {};
+  const personSrc = (p) => (PEOPLE_CREDITS[p.id] ? `figures/people/${p.id}.jpg` : '');
+  function rankPeople(scores) {
+    return PEOPLE.map((p) => {
+      const d = Math.sqrt(AXIS_KEYS.reduce((acc, k) => acc + Math.pow(scores[k] - p.coords[k], 2), 0));
+      return { person: p, match: Math.max(0, 100 - d / (2 * Math.sqrt(AXIS_KEYS.length / 6))) };
+    }).sort((a, b) => b.match - a.match);
+  }
+  const personLife = (p) => `${yearText(p.born)} to ${p.died ? yearText(p.died) : 'today'}`;
+
+  async function loadPeopleCredits() {
+    try {
+      const res = await fetch('figures/people/credits.json', { cache: 'no-cache' });
+      if (res.ok) PEOPLE_CREDITS = await res.json();
+    } catch (err) { /* name plates are used */ }
+  }
+
+  function renderPeople() {
+    if (!PEOPLE.length) { el.peopleWrap.hidden = true; return; }
+    el.peopleWrap.hidden = false;
+    el.peopleTabs.innerHTML = PEOPLE_TABS.map((t) =>
+      `<button type="button" data-tab="${t.id}" aria-pressed="${t.id === state.peopleTab}">${t.label}</button>`).join('');
+    const ranked = rankPeople(state.scores);
+    const all = ranked.filter((r) => state.peopleTab === 'all' || (state.peopleTab === 'living' ? !r.person.died : r.person.kind === state.peopleTab));
+    // Photographs first: the six closest who have a freely licensed portrait lead the panel.
+    const lead = all.filter((r) => personSrc(r.person)).slice(0, 6);
+    const rest = all.filter((r) => !lead.includes(r));
+    el.peopleGrid.innerHTML = lead.map((r) => {
+      const p = r.person, src = personSrc(p), c = PEOPLE_CREDITS[p.id];
+      return `<figure class="thinker">
+        <img src="${src}" alt="Photograph of ${p.name}" loading="lazy" />
+        <figcaption class="cap">
+          <b>${p.name}</b>
+          <span class="role">${p.role}</span>
+          <span class="pc">${fmt(r.match)}%</span>
+          <small>${p.country}. ${personLife(p)}. Placed from ${p.doc} (${yearText(p.year)}). Photo: ${c.author}, ${c.license}, via Wikimedia Commons</small>
+        </figcaption>
+      </figure>`;
+    }).join('');
+    const shown = state.peopleShowAll ? rest : rest.slice(0, 8);
+    el.peopleList.innerHTML = shown.map((r, i) => {
+      const p = r.person;
+      return `<div class="party people-row"><span class="rk">${lead.length + i + 1}</span>
+        <span class="em" style="background:${REGION_COLORS[p.region] || '#111111'}" aria-hidden="true">${partyInitials(p.name)}</span>
+        <span class="nm">${p.name}<small>${p.role}. ${p.country}. Placed from ${p.doc} (${yearText(p.year)})</small></span>
+        <span class="pc num">${fmt(r.match)}%</span></div>`;
+    }).join('') + (rest.length > shown.length ? `<button type="button" class="party-more" data-more>Show all ${rest.length}</button>` : '');
+    const best = ranked[0].person;
+    el.matchPerson.hidden = false;
+    el.matchPerson.innerHTML = `Closest famous person: <b>${best.name}</b> (${best.role})`;
   }
 
   /** The countries and states ranked by how close each is to a set of scores. */
@@ -2375,6 +2431,8 @@
     state.partyShowAll = false;
     state.countryTab = 'all';
     state.countryShowAll = false;
+    state.peopleTab = 'all';
+    state.peopleShowAll = false;
     stopSpin(false);
     spin.stopped = false;
     clearProgress();
@@ -2437,6 +2495,11 @@
     el.shelf = $('#shelf');
     el.classic = $('#classic-compass');
     el.partyTabs = $('#party-tabs');
+    el.peopleWrap = $('#people-wrap');
+    el.peopleTabs = $('#people-tabs');
+    el.peopleGrid = $('#people-grid');
+    el.peopleList = $('#people-list');
+    el.matchPerson = $('#match-person');
     el.countryTabs = $('#country-tabs');
     el.countryList = $('#country-list');
     el.matchCountry = $('#match-country');
@@ -2555,6 +2618,18 @@
       if (state.partyCountry) state.partyGroup = 'all';
       renderParties();
     });
+    el.peopleTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      state.peopleTab = btn.dataset.tab;
+      state.peopleShowAll = false;
+      renderPeople();
+    });
+    el.peopleList.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-more]')) return;
+      state.peopleShowAll = true;
+      renderPeople();
+    });
     el.countryTabs.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-tab]');
       if (!btn) return;
@@ -2594,10 +2669,11 @@
     route();
     // The portrait list loads in the background. Nothing waits on it, so a fast
     // key press can never be undone by it. Results just redraw once it arrives.
-    loadFigureCredits().then(() => {
+    Promise.all([loadFigureCredits(), loadPeopleCredits()]).then(() => {
       if (state.view !== 'results' || !state.matches.length) return;
       renderFigure(state.matches[0].ideology);
       renderThinkers();
+      renderPeople();
       buildResultCard().then((canvas) => { el.cardPreview.src = canvas.toDataURL('image/png'); }).catch(() => {});
       if (navigator.share) prepareStoryFile();
     });

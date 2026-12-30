@@ -491,7 +491,13 @@
     .ideo .page-link { display: inline-block; margin-top: 8px; font-weight: 900; font-size: 13px; color: inherit; text-underline-offset: 3px; }
 
     /* ------------------------------- Thinkers ------------------------------- */
-    #thinkers-wrap[hidden] { display: none; }
+    #thinkers-wrap[hidden], #people-wrap[hidden] { display: none; }
+    #people-wrap { margin-bottom: 28px; }
+    #people-grid { margin: 14px 0 18px; }
+    #people-grid .thinker:first-child { background: var(--paper-2); color: var(--ink); }
+    #people-grid .thinker:first-child .cap .pc { color: var(--red); }
+    #people-grid .thinker .plate { aspect-ratio: 4 / 5; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-family: var(--display); font-size: 54px; border-bottom: var(--rule); }
+    #people-grid .thinker .role { font-weight: 600; font-size: 12px; line-height: 1.25; }
     .thinkers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     .thinker { background: var(--paper-2); border: var(--rule); box-shadow: 6px 6px 0 var(--ink); min-width: 0; display: flex; flex-direction: column; }
     .thinker img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1) contrast(1.15); border-bottom: var(--rule); }
@@ -823,6 +829,7 @@
           <p id="match-tagline"></p>
           <p id="match-desc"></p>
           <p id="match-source"></p>
+          <p class="verdict-also" id="match-person" hidden></p>
           <p class="verdict-also" id="match-country" hidden></p>
           <div class="verdict-acts">
             <button id="hero-challenge" type="button" class="btn is-yellow">Challenge a friend</button>
@@ -841,6 +848,16 @@
 
       <div class="wrap board">
         <div id="challenge-result" class="panel challenge-result" hidden></div>
+
+        <div id="people-wrap" hidden>
+          <h2 class="display">Which famous person thinks like you</h2>
+          <div class="panel">
+            <div class="tabs" id="people-tabs" role="group" aria-label="Kind of person"></div>
+            <div class="thinkers" id="people-grid"></div>
+            <div id="people-list"></div>
+            <p class="party-note">Each person is placed from the one document named under them, in their own words and not from what critics say. The placements are editorial estimates, and a person can change their mind over a lifetime.</p>
+          </div>
+        </div>
 
         <div id="thinkers-wrap" hidden>
           <h2 class="display">More people you think like</h2>
@@ -993,6 +1010,7 @@
   <script src="symbols.js"></script>
   <script src="extras.js"></script>
   <script src="countries.js"></script>
+  <script src="people.js"></script>
   <script src="dodecahedron.js"></script>
   <script src="app.js"></script>
 </body>

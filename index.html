@@ -490,6 +490,56 @@
     .more-links a { color: inherit; text-underline-offset: 3px; }
     .ideo .page-link { display: inline-block; margin-top: 8px; font-weight: 900; font-size: 13px; color: inherit; text-underline-offset: 3px; }
 
+    /* ------------------------------- Thinkers ------------------------------- */
+    #thinkers-wrap[hidden], #people-wrap[hidden] { display: none; }
+    #people-wrap { margin-bottom: 28px; }
+    #people-grid { margin: 14px 0 18px; }
+    #people-grid .thinker:first-child { background: var(--paper-2); color: var(--ink); }
+    #people-grid .thinker:first-child .cap .pc { color: var(--red); }
+    #people-grid .thinker .plate { aspect-ratio: 4 / 5; display: grid; place-items: center; background: var(--ink); color: var(--paper); font-family: var(--display); font-size: 54px; border-bottom: var(--rule); }
+    #people-grid .thinker .role { font-weight: 600; font-size: 12px; line-height: 1.25; }
+    .thinkers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .thinker { background: var(--paper-2); border: var(--rule); box-shadow: 6px 6px 0 var(--ink); min-width: 0; display: flex; flex-direction: column; }
+    .thinker img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1) contrast(1.15); border-bottom: var(--rule); }
+    .thinker .cap { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .thinker .cap b { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 22px; line-height: 1; overflow-wrap: anywhere; }
+    .thinker .cap span { font-weight: 700; font-size: 13px; }
+    .thinker .cap .pc { font-family: var(--display); font-size: 26px; color: var(--red); line-height: 1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .thinker .cap small { font-size: 10px; font-weight: 700; opacity: 0.7; line-height: 1.25; margin-top: auto; padding-top: 6px; }
+    .thinker:first-child { background: var(--red); color: var(--paper); }
+    .thinker:first-child .cap .pc { color: #F5B700; }
+    @media (max-width: 700px) { .thinkers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .thinker .cap b { font-size: 19px; } }
+
+    /* ------------------------------ Countries ------------------------------ */
+    .verdict-also { font-weight: 900; font-size: 15px; margin: 4px 0 10px; }
+    .verdict-also[hidden] { display: none; }
+    .verdict-also b { color: #F5B700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .country-row .em { border-radius: 0; }
+    .country-row .era { display: inline-block; font-weight: 900; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; border: 2px solid currentColor; padding: 0 5px; margin-left: 8px; vertical-align: 2px; opacity: 0.8; }
+
+    /* ------------------------------- Builder ------------------------------- */
+    .build-link { margin-top: 14px; }
+    .build-link button { background: none; border: 0; padding: 4px 0; font-weight: 900; font-size: 14px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    .builder-live { position: sticky; top: 0; z-index: 6; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; background: var(--ink); color: var(--paper); box-shadow: 8px 8px 0 var(--red); }
+    .builder-live .label { color: #F5B700; }
+    .builder-live b { display: block; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(30px, 5vw, 52px); line-height: 0.95; overflow-wrap: anywhere; }
+    .builder-live .pct { font-family: var(--display); font-size: clamp(36px, 6vw, 60px); color: #F5B700; line-height: 1; font-variant-numeric: tabular-nums; }
+    .builder-live small { grid-column: 1 / -1; font-weight: 700; font-size: 13px; opacity: 0.9; }
+    .builder { padding: 20px; }
+    .builder-start { display: flex; flex-direction: column; gap: 6px; font-weight: 900; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 18px; max-width: 420px; }
+    .builder select { font: inherit; font-weight: 700; font-size: 15px; letter-spacing: 0; text-transform: none; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 0; padding: 9px 8px; width: 100%; min-width: 0; }
+    #b-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 32px; }
+    .b-row { display: block; padding: 10px 0; border-bottom: 2px solid rgba(17,17,17,.15); min-width: 0; }
+    .b-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .b-top b { font-weight: 900; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .b-top output { font-family: var(--display); font-size: 22px; font-variant-numeric: tabular-nums; }
+    .b-row input[type=range] { width: 100%; margin: 8px 0 2px; accent-color: var(--ink); height: 28px; }
+    .b-poles { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 12px; }
+    .b-poles span:last-child { text-align: right; }
+    .builder-acts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 22px; }
+    .builder-acts .link-btn { background: none; border: 0; padding: 6px 0; font-weight: 900; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+    @media (max-width: 760px) { #b-sliders { grid-template-columns: minmax(0, 1fr); } .builder-live { grid-template-columns: minmax(0, 1fr); } .builder-live .pct { display: none; } }
+
     /* ------------------------------ Challenges ------------------------------ */
     .challenge-banner { background: #F5B700; color: var(--ink); border: 4px solid var(--paper); padding: 14px 16px; margin: 0 0 22px; max-width: 560px; font-weight: 700; font-size: 15px; }
     .challenge-banner[hidden], .challenge-result[hidden] { display: none; }
@@ -642,6 +692,7 @@
               <button id="btn-start" type="button" class="btn is-big" style="--btn-shadow: var(--paper)">Take the test</button>
               <div class="meta"><span id="duration-estimate">About 9 minutes</span><br /><span class="press">Press <kbd>Enter</kbd></span></div>
             </div>
+            <p class="build-link"><button id="btn-build" type="button">Skip the questions and build a result by hand</button></p>
             <p class="terms-note">By starting you agree to the <a href="legal.html#terms">terms</a> and <a href="legal.html#privacy">privacy notice</a>.</p>
           </div>
 
@@ -719,6 +770,29 @@
     </section>
 
     <!-- ============================= SURVEY ============================= -->
+    <!-- ============================= BUILDER ============================ -->
+    <section id="view-builder" class="view is-hidden" aria-label="Build your own result">
+      <div class="wrap board">
+        <div class="survey-head">
+          <div class="label">No questions</div>
+          <h1 class="display">Build your own result</h1>
+          <p>Set each axis yourself and see which ideology you land on. Start from an ideology you know and change it, or build a person who does not exist. Nothing here is saved.</p>
+        </div>
+        <div class="builder-live panel" id="builder-live" aria-live="polite"></div>
+        <div class="panel builder">
+          <label class="builder-start" for="b-start">Start from an ideology
+            <select id="b-start"></select>
+          </label>
+          <div id="b-sliders"></div>
+          <div class="builder-acts">
+            <button id="b-see" type="button" class="btn is-red is-big">See the full result</button>
+            <button id="b-reset" type="button" class="btn is-paper">Reset to the middle</button>
+            <button id="b-back" type="button" class="link-btn">Back to the start</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="view-survey" class="view is-hidden" aria-label="A few last questions">
       <div class="wrap board">
         <div class="survey-head">
@@ -755,6 +829,8 @@
           <p id="match-tagline"></p>
           <p id="match-desc"></p>
           <p id="match-source"></p>
+          <p class="verdict-also" id="match-person" hidden></p>
+          <p class="verdict-also" id="match-country" hidden></p>
           <div class="verdict-acts">
             <button id="hero-challenge" type="button" class="btn is-yellow">Challenge a friend</button>
             <span id="hero-challenge-note">Send a link and see how alike you two are.</span>
@@ -772,6 +848,45 @@
 
       <div class="wrap board">
         <div id="challenge-result" class="panel challenge-result" hidden></div>
+
+        <div id="people-wrap" hidden>
+          <h2 class="display">Which famous person thinks like you</h2>
+          <div class="panel">
+            <div class="tabs" id="people-tabs" role="group" aria-label="Kind of person"></div>
+            <div class="thinkers" id="people-grid"></div>
+            <div id="people-list"></div>
+            <p class="party-note">Each person is placed from the one document named under them, in their own words and not from what critics say. The placements are editorial estimates, and a person can change their mind over a lifetime.</p>
+          </div>
+        </div>
+
+        <div id="thinkers-wrap" hidden>
+          <h2 class="display">More people you think like</h2>
+          <div class="thinkers" id="thinkers"></div>
+        </div>
+
+        <div class="two even">
+          <div>
+            <h2 class="display">Classic compass</h2>
+            <div class="panel classic" id="classic-compass"></div>
+          </div>
+          <div>
+            <h2 class="display">Closest parties</h2>
+            <div class="panel">
+              <div class="tabs" id="party-tabs" role="group" aria-label="Party group"></div>
+              <div id="party-list"></div>
+              <p class="party-note">Each party is placed from the programme named under it. The placements are editorial estimates.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="countries-wrap">
+          <h2 class="display">Which country thinks like you</h2>
+          <div class="panel">
+            <div class="tabs" id="country-tabs" role="group" aria-label="Today or in the past"></div>
+            <div id="country-list"></div>
+            <p class="party-note">Each is placed from the constitution or founding document named under it, as written in that year and not as it was practised. The placements are editorial estimates.</p>
+          </div>
+        </div>
 
         <div class="panel challenge" id="challenge">
           <h2 class="display">Who do you know that would get something completely different?</h2>
@@ -856,21 +971,6 @@
           </div>
         </div>
 
-        <div class="two even">
-          <div>
-            <h2 class="display">Classic compass</h2>
-            <div class="panel classic" id="classic-compass"></div>
-          </div>
-          <div>
-            <h2 class="display">Closest parties</h2>
-            <div class="panel">
-              <div class="tabs" id="party-tabs" role="group" aria-label="Party group"></div>
-              <div id="party-list"></div>
-              <p class="party-note">Each party is placed from the programme named under it. The placements are editorial estimates.</p>
-            </div>
-          </div>
-        </div>
-
         <div>
           <h2 class="display">Seven compasses</h2>
           <div id="compass-grid"></div>
@@ -909,6 +1009,8 @@
   <script src="ideologies.js"></script>
   <script src="symbols.js"></script>
   <script src="extras.js"></script>
+  <script src="countries.js"></script>
+  <script src="people.js"></script>
   <script src="dodecahedron.js"></script>
   <script src="app.js"></script>
 </body>

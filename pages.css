@@ -65,3 +65,5 @@ td.n { font-family: Anton, Impact, sans-serif; font-size: 20px; font-variant-num
 
 .plain { margin: 0 0 12px; padding-left: 22px; }
 .plain li { margin-bottom: 6px; }
+.links .vs { font-weight: 900; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border: 2px solid var(--ink); padding: 1px 6px; margin-left: 10px; text-decoration: none; white-space: nowrap; }
+.links .vs:hover { background: var(--ink); color: var(--paper); }

@@ -79,6 +79,7 @@
     // 'dodeca' = the twelve faced map, which opens first. 'map' = all axes squeezed into 3D,
     // 'flat' = the same in 2D, 'axes' = pick 3 raw axes.
     plotMode: 'dodeca',
+    built: false,        // true when the scores were set by hand in the builder, not from answers
     friend: null,        // { scores, matches } for a pasted friend link
     storyFile: null,     // the story sized share image, built ahead of the tap
     baseScores: null,    // scores from the statements alone, before the survey nudges
@@ -87,6 +88,10 @@
     partyGroup: 'all',   // which tab of the party list is open
     partyCountry: '',    // show only parties from this country ('' = any)
     partyShowAll: false, // long party lists are cut short until asked for
+    countryTab: 'all',   // which tab of the country list is open
+    peopleTab: 'all',
+    peopleShowAll: false,
+    countryShowAll: false,
     // A challenge from a friend's link: their scores to compare with, or an ideology to imitate.
     challenge: { vs: null, target: null, best: null },
     busy: false          // true while a question transition is animating
@@ -109,6 +114,9 @@
     } catch (err) { return; }
     count(key);
   }
+
+  /** True when the result on screen is this person's own, from the test or from the builder. */
+  const isOwn = () => state.answers.length > 0 || state.built;
 
   const $ = (sel) => document.querySelector(sel);
   const el = {};
@@ -288,7 +296,7 @@
 
   function showView(name) {
     state.view = name;
-    ['landing', 'quiz', 'survey', 'results'].forEach((v) => {
+    ['landing', 'quiz', 'survey', 'builder', 'results'].forEach((v) => {
       const node = el.views[v];
       if (v === name) {
         node.classList.remove('is-hidden');
@@ -372,10 +380,96 @@
       state.scores = shared;
       state.matches = matchIdeologies(shared);
       showView('results');
-      renderResults(state.answers.length ? 'From your answers' : 'Loaded from a share link');
+      renderResults(state.built ? 'Built by hand' : state.answers.length ? 'From your answers' : 'Loaded from a share link');
+    } else if (window.location.hash === '#build') {
+      openBuilder();
     } else {
       showView('landing');
     }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 3b. BUILDER                                                         */
+  /* ------------------------------------------------------------------ */
+
+  function builderScores() {
+    const out = {};
+    AXES.forEach((a) => { out[a.key] = Number($('#b-' + a.key).value); });
+    return out;
+  }
+
+  function closestParty(scores) {
+    let best = null;
+    PARTIES.forEach((party) => {
+      if (party.restricted) return;
+      const d = Math.sqrt(AXIS_KEYS.reduce((acc, k) => acc + Math.pow(scores[k] - party.coords[k], 2), 0));
+      if (!best || d < best.d) best = { party, d };
+    });
+    return best && best.party;
+  }
+
+  function renderBuilderLive() {
+    const scores = builderScores();
+    const top = matchIdeologies(scores);
+    const first = top[0];
+    const next = top.filter((m) => m !== first && canDare(m.ideology)).slice(0, 2).map((m) => m.ideology.name).join(' and ');
+    const party = closestParty(scores);
+    $('#builder-live').innerHTML = `
+      <div><div class="label">Closest ideology</div><b>${first.ideology.name}</b></div>
+      <div class="pct">${fmt(first.compatibility)}%</div>
+      <small>Then ${next}.${party ? ` Closest party: ${party.name} (${party.where}).` : ''}${COUNTRIES.length ? ` Closest country or state: ${rankCountries(scores)[0].country.name}.` : ''}</small>`;
+  }
+
+  function setBuilder(coords) {
+    AXES.forEach((a) => {
+      const v = coords ? coords[a.key] : 50;
+      $('#b-' + a.key).value = v;
+      $('#o-' + a.key).textContent = v;
+    });
+    renderBuilderLive();
+  }
+
+  function openBuilder() {
+    if (!$('#b-sliders').children.length) {
+      $('#b-sliders').innerHTML = AXES.map((a) => `
+        <label class="b-row" for="b-${a.key}">
+          <span class="b-top"><b>${a.name}</b><output id="o-${a.key}">50</output></span>
+          <input type="range" id="b-${a.key}" min="0" max="100" step="1" value="50" />
+          <span class="b-poles"><span>${a.low.label}</span><span>${a.high.label}</span></span>
+        </label>`).join('');
+      $('#b-start').innerHTML = '<option value="">The middle of everything</option>' +
+        IDEOLOGIES.filter(canDare).slice().sort((a, b) => a.name.localeCompare(b.name)).map((i) => `<option value="${i.id}">${i.name}</option>`).join('');
+      $('#b-sliders').addEventListener('input', (e) => {
+        const key = e.target.id.replace('b-', '');
+        $('#o-' + key).textContent = e.target.value;
+        renderBuilderLive();
+      });
+      $('#b-start').addEventListener('change', (e) => {
+        const ideology = IDEOLOGIES.find((i) => i.id === e.target.value);
+        setBuilder(ideology ? ideology.coords : null);
+      });
+      $('#b-reset').addEventListener('click', () => { $('#b-start').value = ''; setBuilder(null); });
+      $('#b-back').addEventListener('click', retake);
+      $('#b-see').addEventListener('click', finishBuilder);
+    }
+    $('#b-start').value = '';
+    setBuilder(null);
+    count('builder-opened');
+    showView('builder');
+  }
+
+  function finishBuilder() {
+    const scores = builderScores();
+    state.answers = [];
+    state.survey = null;
+    state.baseScores = scores;
+    state.scores = scores;
+    state.matches = matchIdeologies(scores);
+    state.built = true;
+    count('builder-results');
+    writeScoresToUrl(scores);
+    showView('results');
+    renderResults('Built by hand');
   }
 
   /* ------------------------------------------------------------------ */
@@ -733,7 +827,7 @@
     el.resultSource.textContent = sourceLabel || '';
     el.shareUrl.value = window.location.href;
     // A friend who challenged you is added to the comparison without you pasting anything.
-    if (state.challenge.vs && !state.friend && state.answers.length) {
+    if (state.challenge.vs && !state.friend && isOwn()) {
       state.friend = { scores: state.challenge.vs, matches: matchIdeologies(state.challenge.vs) };
     }
     renderChallenge();
@@ -746,11 +840,14 @@
     renderFullRanking();
     renderCompare();
     renderFigure(top.ideology);
+    renderThinkers();
     renderAxisBars(scores);
     renderSaid();
     renderShelf();
     renderClassic(scores, top.ideology);
     renderParties();
+    renderCountries();
+    renderPeople();
     // A link ending in #dodecahedron opens straight on that view.
     const toDodeca = window.location.hash === '#dodecahedron';
     if (toDodeca) state.plotMode = 'dodeca';
@@ -920,7 +1017,7 @@
 
   function renderChallenge() {
     const c = state.challenge;
-    const mine = state.answers.length > 0;
+    const mine = isOwn();
     const top = state.matches[0].ideology;
     const options = IDEOLOGIES.filter(canDare).sort((a, b) => a.name.localeCompare(b.name));
     // Daring someone to be your opposite is the most fun, so that is what the list opens on.
@@ -1123,6 +1220,32 @@
     el.figureCredit.textContent = figureCreditLine(ideology);
   }
 
+  /**
+   * A row of photographs: the thinkers behind the ideologies closest to you. Only ideologies with a
+   * freely licensed portrait are shown, each with its credit, so the row may skip a close match.
+   */
+  function renderThinkers() {
+    // The closest match already has its portrait in the verdict, so this row shows the next six.
+    const people = state.matches
+      .slice(1)
+      .filter((m) => figureSrc(m.ideology))
+      .slice(0, 6);
+    el.thinkersWrap.hidden = people.length < 3;
+    if (people.length < 3) return;
+    el.thinkers.innerHTML = people.map((m) => {
+      const i = m.ideology;
+      return `<figure class="thinker">
+        <img src="${figureSrc(i)}" alt="Portrait of ${i.figure.name}" loading="lazy" />
+        <figcaption class="cap">
+          <b>${i.figure.name}</b>
+          <span>${i.name}</span>
+          <span class="pc">${fmt(m.compatibility)}%</span>
+          <small>${figureCreditLine(i)}</small>
+        </figcaption>
+      </figure>`;
+    }).join('');
+  }
+
   async function loadFigureCredits() {
     try {
       const res = await fetch('figures/credits.json', { cache: 'no-cache' });
@@ -1277,6 +1400,88 @@
 
   function partyInitials(name) {
     return name.replace(/\b(of|the|and|for)\b/gi, '').split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 3).join('').toUpperCase();
+  }
+
+  /** Famous people, ranked by how close each is to a set of scores. */
+  let PEOPLE_CREDITS = {};
+  const personSrc = (p) => (PEOPLE_CREDITS[p.id] ? `figures/people/${p.id}.jpg` : '');
+  function rankPeople(scores) {
+    return PEOPLE.map((p) => {
+      const d = Math.sqrt(AXIS_KEYS.reduce((acc, k) => acc + Math.pow(scores[k] - p.coords[k], 2), 0));
+      return { person: p, match: Math.max(0, 100 - d / (2 * Math.sqrt(AXIS_KEYS.length / 6))) };
+    }).sort((a, b) => b.match - a.match);
+  }
+  const personLife = (p) => `${yearText(p.born)} to ${p.died ? yearText(p.died) : 'today'}`;
+
+  async function loadPeopleCredits() {
+    try {
+      const res = await fetch('figures/people/credits.json', { cache: 'no-cache' });
+      if (res.ok) PEOPLE_CREDITS = await res.json();
+    } catch (err) { /* name plates are used */ }
+  }
+
+  function renderPeople() {
+    if (!PEOPLE.length) { el.peopleWrap.hidden = true; return; }
+    el.peopleWrap.hidden = false;
+    el.peopleTabs.innerHTML = PEOPLE_TABS.map((t) =>
+      `<button type="button" data-tab="${t.id}" aria-pressed="${t.id === state.peopleTab}">${t.label}</button>`).join('');
+    const ranked = rankPeople(state.scores);
+    const all = ranked.filter((r) => state.peopleTab === 'all' || (state.peopleTab === 'living' ? !r.person.died : r.person.kind === state.peopleTab));
+    // Photographs first: the six closest who have a freely licensed portrait lead the panel.
+    const lead = all.filter((r) => personSrc(r.person)).slice(0, 6);
+    const rest = all.filter((r) => !lead.includes(r));
+    el.peopleGrid.innerHTML = lead.map((r) => {
+      const p = r.person, src = personSrc(p), c = PEOPLE_CREDITS[p.id];
+      return `<figure class="thinker">
+        <img src="${src}" alt="Photograph of ${p.name}" loading="lazy" />
+        <figcaption class="cap">
+          <b>${p.name}</b>
+          <span class="role">${p.role}</span>
+          <span class="pc">${fmt(r.match)}%</span>
+          <small>${p.country}. ${personLife(p)}. Placed from ${p.doc} (${yearText(p.year)}). Photo: ${c.author}, ${c.license}, via Wikimedia Commons</small>
+        </figcaption>
+      </figure>`;
+    }).join('');
+    const shown = state.peopleShowAll ? rest : rest.slice(0, 8);
+    el.peopleList.innerHTML = shown.map((r, i) => {
+      const p = r.person;
+      return `<div class="party people-row"><span class="rk">${lead.length + i + 1}</span>
+        <span class="em" style="background:${REGION_COLORS[p.region] || '#111111'}" aria-hidden="true">${partyInitials(p.name)}</span>
+        <span class="nm">${p.name}<small>${p.role}. ${p.country}. Placed from ${p.doc} (${yearText(p.year)})</small></span>
+        <span class="pc num">${fmt(r.match)}%</span></div>`;
+    }).join('') + (rest.length > shown.length ? `<button type="button" class="party-more" data-more>Show all ${rest.length}</button>` : '');
+    const best = ranked[0].person;
+    el.matchPerson.hidden = false;
+    el.matchPerson.innerHTML = `Closest famous person: <b>${best.name}</b> (${best.role})`;
+  }
+
+  /** The countries and states ranked by how close each is to a set of scores. */
+  function rankCountries(scores) {
+    return COUNTRIES.map((c) => {
+      const d = Math.sqrt(AXIS_KEYS.reduce((acc, k) => acc + Math.pow(scores[k] - c.coords[k], 2), 0));
+      return { country: c, match: Math.max(0, 100 - d / (2 * Math.sqrt(AXIS_KEYS.length / 6))) };
+    }).sort((a, b) => b.match - a.match);
+  }
+
+  /** Ancient states have negative years. */
+  const yearText = (y) => (y < 0 ? `${-y} BC` : String(y));
+
+  function renderCountries() {
+    el.countryTabs.innerHTML = COUNTRY_TABS.map((t) =>
+      `<button type="button" data-tab="${t.id}" aria-pressed="${t.id === state.countryTab}">${t.label}</button>`).join('');
+    const all = rankCountries(state.scores).filter((r) => state.countryTab === 'all' || r.country.era === state.countryTab);
+    const shown = state.countryShowAll ? all : all.slice(0, PARTY_SHORT_LIST);
+    el.countryList.innerHTML = shown.map((r, i) => {
+      const c = r.country;
+      return `<div class="party country-row"><span class="rk">${i + 1}</span>
+        <span class="em" style="background:${REGION_COLORS[c.region] || '#111111'}" aria-hidden="true">${partyInitials(c.name)}</span>
+        <span class="nm">${c.name}${state.countryTab === 'all' ? `<span class="era">${c.era === 'now' ? 'Today' : 'Past'}</span>` : ''}<small>${c.region}. Placed from ${c.doc} (${yearText(c.year)})</small></span>
+        <span class="pc num">${fmt(r.match)}%</span></div>`;
+    }).join('') + (all.length > shown.length ? `<button type="button" class="party-more" data-more>Show all ${all.length}</button>` : '');
+    // The same answer, one line, under the verdict.
+    const best = rankCountries(state.scores)[0];
+    el.matchCountry.hidden = false;
+    el.matchCountry.innerHTML = `Closest country or state: <b>${best.country.name}</b> (${best.country.doc}, ${yearText(best.country.year)})`;
   }
 
   const PARTY_COUNTRIES = Array.from(new Set(PARTIES.map((p) => p.where))).sort((a, b) => a.localeCompare(b));
@@ -2026,6 +2231,18 @@
     ctx.font = `900 22px ${FONT_BODY}`;
     ctx.fillText(spaced('MATCH'), PAD + sw + 60, sy + 48);
 
+    // The closest country or state, beside the score. It stays clear of the corner wedge on the right.
+    if (COUNTRIES.length) {
+      const place = rankCountries(state.scores)[0].country;
+      const cx = PAD + sw + 60 + 150;
+      const maxW = 905 - cx;
+      ctx.font = `900 16px ${FONT_BODY}`;
+      ctx.fillText(spaced('CLOSEST COUNTRY'), cx, sy + 22);
+      let size = 44;
+      do { ctx.font = `${size}px ${FONT_DISPLAY}`; size -= 2; } while (ctx.measureText(place.name.toUpperCase()).width > maxW && size > 22);
+      ctx.fillText(place.name.toUpperCase(), cx, sy + 62);
+    }
+
     ctx.fillStyle = T.ink;
     ctx.fillRect(0, headH, W, 8);
 
@@ -2207,10 +2424,15 @@
     state.friend = null;
     state.survey = null;
     state.baseScores = null;
+    state.built = false;
     state.challenge = { vs: null, target: null, best: null };
     state.partyGroup = 'all';
     state.partyCountry = '';
     state.partyShowAll = false;
+    state.countryTab = 'all';
+    state.countryShowAll = false;
+    state.peopleTab = 'all';
+    state.peopleShowAll = false;
     stopSpin(false);
     spin.stopped = false;
     clearProgress();
@@ -2251,6 +2473,7 @@
       landing: $('#view-landing'),
       quiz: $('#view-quiz'),
       survey: $('#view-survey'),
+      builder: $('#view-builder'),
       results: $('#view-results')
     };
     el.termsBar = $('#terms-bar');
@@ -2272,6 +2495,14 @@
     el.shelf = $('#shelf');
     el.classic = $('#classic-compass');
     el.partyTabs = $('#party-tabs');
+    el.peopleWrap = $('#people-wrap');
+    el.peopleTabs = $('#people-tabs');
+    el.peopleGrid = $('#people-grid');
+    el.peopleList = $('#people-list');
+    el.matchPerson = $('#match-person');
+    el.countryTabs = $('#country-tabs');
+    el.countryList = $('#country-list');
+    el.matchCountry = $('#match-country');
     el.partyList = $('#party-list');
     el.progress = $('#progress-track');
     el.axisChips = $('#axis-chips');
@@ -2295,6 +2526,8 @@
     el.matchSource = $('#match-source');
     el.matchPage = $('#match-page');
     el.figure = $('#figure');
+    el.thinkersWrap = $('#thinkers-wrap');
+    el.thinkers = $('#thinkers');
     el.figureCredit = $('#figure-credit');
     el.plotPickers = $('#plot-pickers');
     el.plotNote = $('#plot-note');
@@ -2327,6 +2560,7 @@
       btn.addEventListener('click', () => setMode(btn.dataset.mode));
     });
     $('#btn-start').addEventListener('click', startQuiz);
+    $('#btn-build').addEventListener('click', openBuilder);
     $('#btn-back').addEventListener('click', goBack);
     $('#btn-quit').addEventListener('click', retake);
     $('#btn-copy').addEventListener('click', copyShareLink);
@@ -2346,7 +2580,7 @@
     el.chIdeology.addEventListener('change', renderDareNumber);
     // The same challenge is offered at the top of the result and again beside the share buttons.
     $('#hero-challenge').addEventListener('click', async () => {
-      if (!state.answers.length) {
+      if (!isOwn()) {
         // A visitor on someone else's result: start the test with that result as the one to compare with.
         count('compare-from-result-link');
         const vs = Object.assign({}, state.scores);
@@ -2384,6 +2618,30 @@
       if (state.partyCountry) state.partyGroup = 'all';
       renderParties();
     });
+    el.peopleTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      state.peopleTab = btn.dataset.tab;
+      state.peopleShowAll = false;
+      renderPeople();
+    });
+    el.peopleList.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-more]')) return;
+      state.peopleShowAll = true;
+      renderPeople();
+    });
+    el.countryTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      state.countryTab = btn.dataset.tab;
+      state.countryShowAll = false;
+      renderCountries();
+    });
+    el.countryList.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-more]')) return;
+      state.countryShowAll = true;
+      renderCountries();
+    });
     el.partyList.addEventListener('click', (e) => {
       if (!e.target.closest('[data-more]')) return;
       state.partyShowAll = true;
@@ -2411,9 +2669,11 @@
     route();
     // The portrait list loads in the background. Nothing waits on it, so a fast
     // key press can never be undone by it. Results just redraw once it arrives.
-    loadFigureCredits().then(() => {
+    Promise.all([loadFigureCredits(), loadPeopleCredits()]).then(() => {
       if (state.view !== 'results' || !state.matches.length) return;
       renderFigure(state.matches[0].ideology);
+      renderThinkers();
+      renderPeople();
       buildResultCard().then((canvas) => { el.cardPreview.src = canvas.toDataURL('image/png'); }).catch(() => {});
       if (navigator.share) prepareStoryFile();
     });

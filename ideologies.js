@@ -443,7 +443,7 @@ const IDEOLOGIES = [
     figure: { name: 'Engelbert Dollfuss', years: '1892 to 1934' },
     source: { author: 'Engelbert Dollfuss', work: 'The Trabrennplatz Address', year: 1933 },
     tagline: 'A Christian, German state of estates under authoritarian leadership.',
-    desc: 'Dollfuss announced the end of parliament and parties and their replacement by a state organised into occupational estates, following the papal encyclical Quadragesimo Anno. It is Catholic and corporatist, and it defined itself against both Marxism and German National Socialism. Authority flows from above, with the Church as the moral centre.'
+    desc: 'Dollfuss announced a new Austria on a corporative basis under strong authoritarian leadership, replacing party politics and parliament (already suspended since March 1933) with a state organised into occupational estates, following the papal encyclical Quadragesimo Anno. It is Catholic and corporatist, and it defined itself against both Marxism and German National Socialism. Authority flows from above, with the Church as the moral centre.'
   },
   {
     id: 'third-international-theory', name: 'Third International Theory', family: 'Third Position',
@@ -523,9 +523,9 @@ const IDEOLOGIES = [
     id: 'dengism', name: 'Dengism', family: 'Radical Left',
     coords: coords(45, 60, 85, 90, 85, 70, 60, 45, 10, 10, 0, 60, 40),
     figure: { name: 'Deng Xiaoping', years: '1904 to 1997' },
-    source: { author: 'Deng Xiaoping', work: 'Emancipate the Mind, Seek Truth from Facts and Unite as One in Looking to the Future', year: 1978 },
+    source: { author: 'Deng Xiaoping', work: 'Talks given on the Southern Tour', year: 1992 },
     tagline: 'Yellow cat or black cat, the one that catches mice is a good cat.',
-    desc: 'Deng argued that poverty is not socialism and that the task of a socialist state is to develop the productive forces. Markets, private firms and foreign capital are tools to that end, to be judged by results. The Communist Party keeps an absolute monopoly on political power throughout.'
+    desc: 'Deng argued that poverty is not socialism and that the task of a socialist state is to develop the productive forces. Markets, private firms and foreign capital are tools to that end, to be judged by whether they raise living standards and national strength, not by whether they are labelled capitalist or socialist. Political reform stays limited by the Four Cardinal Principles, which require the leadership of the Communist Party throughout.'
   },
   {
     id: 'guevarism', name: 'Guevarism', family: 'Radical Left',
@@ -1410,7 +1410,7 @@ const IDEOLOGIES = [
     figure: { name: 'Chellis Glendinning', years: 'born 1947' },
     source: { author: 'Chellis Glendinning', work: 'Notes toward a Neo-Luddite Manifesto', year: 1990 },
     tagline: 'No technology is neutral, and some should be taken apart.',
-    desc: 'Glendinning takes up the name of the English machine breakers to argue that technologies are not neutral tools: each carries the values and interests of the society that built it. She says neo Luddites are not against technology as such but against kinds that harm life and community. The manifesto calls for dismantling nuclear, chemical, genetic engineering, television, electromagnetic and computer technologies, and for creating tools on a community scale, such as local renewable energy, that those who use them can understand and control.',
+    desc: 'Glendinning takes up the name of the English machine breakers to argue that technologies are not neutral tools: each carries the values and interests of the society that built it. She says neo Luddites are not against technology as such but against kinds that harm life and community. The manifesto calls for dismantling nuclear, chemical, genetic and electromagnetic technologies, and for a search for new technological forms at community scale, such as local renewable energy, that those who use them can understand and control.',
     wiki: 'Chellis Glendinning'
   },
   {
@@ -1779,7 +1779,7 @@ const IDEOLOGIES = [
     figure: { name: 'Yusuf Akçura', years: '1876 to 1935' },
     source: { author: 'Yusuf Akçura', work: 'Three Types of Policy', year: 1904 },
     tagline: 'A political union of all the Turks.',
-    desc: 'Akçura weighed three courses open to the Ottoman state. Ottomanism, the making of one nation out of all its subjects, he judged a failure. Pan Islamism, uniting all Muslims, would be blocked by the great powers that ruled Muslim lands. The third and newest course was a political nation founded on the Turkish race, joining the Turks of the empire with the Turkic peoples of Russia and Central Asia. He set out its advantages while leaving the final choice open.',
+    desc: 'Akçura weighed three courses open to the Ottoman state. Ottomanism, the making of one nation out of all its subjects, he judged a failure. Pan Islamism, uniting all Muslims, would be blocked by the great powers that ruled Muslim lands. The third and newest course was a political nation founded on the Turkish race, joining the Turks of the empire with the Turkic peoples of Russia and Central Asia. He judged this the most advantageous of the three, while admitting it would meet strong opposition from Russia and from the empire\'s non Turkish subjects.',
     symbol: 'crescentStar', wiki: 'Yusuf Akçura'
   },
   {

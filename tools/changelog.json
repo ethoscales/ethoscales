@@ -1,27 +1,68 @@
 [
-  { "date": "2026-11-22", "title": "The friend challenge is easier to find",
+  {
+    "date": "2026-12-30",
+    "title": "Which famous person thinks like you",
+    "items": [
+      "212 leaders, thinkers and activists, from Plato and Confucius to presidents and prime ministers today, each placed on the 13 axes from one document of their own: a book, a speech or a platform they led.",
+      "Your results show your closest famous person under the verdict, with a ranked list and tabs for leaders, thinkers and activists, and people who are still living.",
+      "A page listing every person with the document each is placed from, and 486 side by side pages that explain the difference between two close ideologies.",
+      "Four ideology definitions were corrected after a fact check: Dengism, Austrofascism, Neo Luddism and Pan Turkism.",
+      "Every placement was checked by a helper who searched the web and opened pages. Most read Wikipedia or a summary and not the full text, so these are editorial estimates. 32 people whose documents could not be opened were left out until they can be checked."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "title": "Which country thinks like you",
+    "items": [
+      "111 countries and states, from ancient Athens and Sparta to the present day, each placed on the 13 axes from its own constitution or founding document.",
+      "Your results now show your closest country or state, in a ranked list with a Today and Past tab, on the verdict line, on the result card and in the build your own page.",
+      "A page listing every country and state with the document each is placed from.",
+      "Placements are editorial estimates. 84 of the 111 had their document opened by a helper, and the other 27, mostly historical states, were scored from knowledge and summaries."
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "title": "Build your own result",
+    "items": [
+      "A new page lets you set all 13 axes by hand, or start from any ideology and change it, and shows the closest ideology and party as you move the sliders.",
+      "The page opens directly at the address ending in #build, so it can be linked to.",
+      "Every ideology page now links to it."
+    ]
+  },
+  {
+    "date": "2026-11-22",
+    "title": "The friend challenge is easier to find",
     "items": [
       "A yellow Challenge a friend button now sits at the top of every result.",
       "The challenge box is rebuilt as two cards, one to compare and one to dare. Each confirms beside its button what just happened.",
       "Someone who opens a result they were sent can now take the test and compare with it.",
       "The wording across the site was tidied."
-    ] },
-  { "date": "2026-11-14", "title": "A page for every ideology",
+    ]
+  },
+  {
+    "date": "2026-11-14",
+    "title": "A page for every ideology",
     "items": [
       "229 ideology pages, each answering what it is, who founded it, whether it is left or right and how it differs from its nearest neighbour.",
       "An index of ideologies, a page of every party by country, llms.txt for AI assistants and a full sitemap.",
       "Ten common questions on the home page.",
       "Egoist Anarchism now mentions spooks and has a Listen card.",
       "The site keeps an anonymous count of visits, tests and shares. It stores nothing about anyone."
-    ] },
-  { "date": "2026-11-13", "title": "268 parties from 77 countries",
+    ]
+  },
+  {
+    "date": "2026-11-13",
+    "title": "268 parties from 77 countries",
     "items": [
       "The party list grew from 45 to 268, covering Europe, the Americas, Africa and Asia.",
       "The main British and American parties were checked against their own manifestos and platforms, which corrected nine scores. The first 65 parties were checked too, which corrected 44.",
       "49 parties are tagged as the first to carry an ideology, with their own Pioneers tab.",
       "A filter by country, and the list opens on your own country if you gave one."
-    ] },
-  { "date": "2026-11-12", "title": "Thirteen axes and the dodecahedron",
+    ]
+  },
+  {
+    "date": "2026-11-12",
+    "title": "Thirteen axes and the dodecahedron",
     "items": [
       "Trade became the thirteenth axis. The tests are now Quick 26, Full 65 and Deep 130.",
       "Your Dodecahedron: a twelve faced map with every ideology as a dot, filters by family, and a hover that finds the nearest dot.",
@@ -30,8 +71,11 @@
       "A terms, privacy and cookies page.",
       "The ideology list grew from 86 to 242, with 107 more portraits.",
       "Axis names were made plainer, with the proper political terms kept at each end."
-    ] },
-  { "date": "2026-11-11", "title": "Twelve axes, portraits and the Deep test",
+    ]
+  },
+  {
+    "date": "2026-11-11",
+    "title": "Twelve axes, portraits and the Deep test",
     "items": [
       "Twelve axes and 86 ideologies, each defined from its founding text, with an emblem drawn for each.",
       "Portraits of the thinkers behind 79 of them, from Wikimedia Commons, with credits.",
@@ -39,10 +83,14 @@
       "Compare with a friend by pasting their link.",
       "The code is released under the MIT licence.",
       "A link on every result to suggest a correction."
-    ] },
-  { "date": "2026-11-10", "title": "First version",
+    ]
+  },
+  {
+    "date": "2026-11-10",
+    "title": "First version",
     "items": [
       "Six axes, 18 statements, 15 ideologies, a 3D chart and share links.",
       "Redesigned as a print poster with colour coded questions."
-    ] }
+    ]
+  }
 ]
